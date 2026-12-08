@@ -6,7 +6,8 @@ export const LINKS = {
   github: 'https://github.com/zwinship',
   linkedin: 'https://linkedin.com/in/zwinship',
   orcid: 'https://orcid.org/0009-0005-8860-3715',
-  resume: '/about_me/resume.pdf',
+  // ?v= changes with each new résumé so browsers and GitHub's cache fetch the new file.
+  resume: '/about_me/resume.pdf?v=20261208',
   transcript: '/about_me/transcript.pdf',
 };
 
