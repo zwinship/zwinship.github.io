@@ -325,7 +325,9 @@ $('login').addEventListener('submit', async e => {
     start();
   } catch (err) {
     key = null;
-    $('err').textContent = err instanceof AuthError ? 'That key did not work.' : `Could not reach GoatCounter (${err.message}).`;
+    $('err').textContent = err instanceof AuthError ? 'That key did not work.' : (err instanceof TypeError
+      ? 'Could not reach GoatCounter. An ad blocker or browser privacy setting is probably blocking it: allow this site in it (or try another browser) and press Open again.'
+      : `GoatCounter returned an error (${err.message}).`);
   }
 });
 document.querySelectorAll('.ranges button').forEach(b => b.addEventListener('click', () => setRange(b.dataset.r)));
