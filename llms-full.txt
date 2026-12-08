@@ -1,74 +1,91 @@
 # Zach Winship: full profile
 
-> Applied economist finishing an MS in Quantitative Economics at New York University (May 2027), available for full-time roles from May 2027. He works on urban and transportation economics with causal methods, and he does the whole job himself: building the data, running the estimates, writing the code others reuse. Short version: [llms.txt](https://zwinship.github.io/llms.txt). Portfolio: https://zwinship.github.io. CV: https://zwinship.github.io/about_me/resume.pdf. Email: zachtwinship@gmail.com.
+> Applied economist and data scientist finishing an MS in Quantitative Economics at New York University (May 2027). Available for full-time roles from May 2027. US citizen; no visa sponsorship needed. Based in New York City. Short version: [llms.txt](https://zwinship.github.io/llms.txt). Text résumé: [cv.html](https://zwinship.github.io/cv.html). Portfolio: https://zwinship.github.io. Email: zachtwinship@gmail.com.
 
-## In one paragraph
+Every claim below can be checked against the linked papers, code and pages.
 
-Zach is an economist who already has a track record most candidates at his stage do not. As an undergraduate he led all data construction and empirical analysis for an NBER working paper on how New York's congestion toll changed ambulance response times; the paper is under review at the Journal of Health Economics, was featured in the NBER Digest and was covered by Fortune, ABC7, Gothamist, ProMarket, Streetsblog NYC and Jalopnik. He turned the method behind his own capstone into rd2dnet, a published Python and R package, and has two solo-authored working papers on SSRN: one on Maine's tuition-free community college and one that uses rd2dnet to revisit how school quality is priced at Chicago school-zone borders. He finished his BS with a 3.74 GPA and a place on the Dean's or President's List every semester, and he is now in NYU's MS in Quantitative Economics while working as a research assistant on a field survey in Uganda and teaching about 90 students as a TA. Outside of work he keeps building: a live UFC prediction model, two web games, an interactive economics course site with an AI chatbot, and an LED map of Boston's subway that tracks trains in real time.
+## Overview
+
+Zach works on causal questions in transportation, health, education and housing, and he does the full pipeline himself: collecting and cleaning the data, choosing the design, running the estimates and writing the code others reuse.
+
+- Led all data construction and empirical analysis for NBER Working Paper 35414, under review at the Journal of Health Economics.
+- Wrote two solo working papers (SSRN, 2026) and released an open-source package, rd2dnet, for Python and R.
+- Currently a research assistant on a field survey of firms in Uganda and a teaching assistant for about 90 students at NYU.
 
 ## Education
 
 - **New York University, Graduate School of Arts and Science.** MS in Quantitative Economics, expected May 2027. Economics Teaching Fellowship, Summer 2026. Completed: Econometrics I and II, Microeconomics I, Macroeconomics I, Math Methods I and II, Data and Computation I, Research Practicum I. In progress: Microeconomics II, Macroeconomics II, Applied Microeconomics I, Game Theory I.
-- **Bentley University.** BS in Quantitative Economics, May 2026. Minors in Mathematics and Data Technologies. GPA 3.74. Dean's or President's List every semester (President's List five times), with a rising GPA that ended at 4.00 in his final semester. Coursework includes Applied Econometrics, Time Series Analysis, Real Analysis, Mathematical Statistics, Policy Evaluation Modeling, Data Science, Database Management (SQL) and Linear Algebra.
+- **Bentley University.** BS in Quantitative Economics, May 2026. Minors in Mathematics and Data Technologies. GPA 3.74, with 4.00 in the final semester. Dean's or President's List every semester (President's List five times). Relevant coursework: Applied Econometrics, Time Series Analysis, Real Analysis, Mathematical Statistics, Policy Evaluation Modeling, Data Science, Database Management (SQL), Linear Algebra.
+
+## Skills and evidence
+
+| Skill | Where it was used |
+|---|---|
+| Causal inference, policy and program evaluation | NBER WP 35414 (difference-in-discontinuities); Maine paper (synthetic difference-in-differences with placebo inference); Chicago school boundaries paper (boundary discontinuity); capstone (difference-in-discontinuities); election paper (triple differences); ozone paper (regression discontinuity) |
+| Econometrics and statistical inference | rd2dnet implements robust bias-corrected inference, uniform confidence bands, bandwidth selection and CR2 cluster-robust standard errors; the Maine results are checked under three donor pools and four estimators |
+| Python (pandas, scikit-learn, statsmodels) | rd2dnet (PyPI); web scrapers for the federal Unified Agenda and for ASSA conference sessions; OctaStats models and data pipeline |
+| R | rd2dnet R version with the same results as Python; ARIMA forecasts of MBTA ridership |
+| Stata | Production cleaning pipeline for a firm survey in Uganda: high-frequency checks, variable construction, survey preloads, name matching |
+| SQL and databases | Database Management (SQL) coursework; regulatory datasets built from federal government databases |
+| Data pipelines, ETL and data quality | Automated scraping and cleaning of the federal Unified Agenda (American Action Forum); assert-based quality checks and preloads for later survey rounds (NYU); automated data pipeline feeding the OctaStats dashboard |
+| Geospatial analysis (GIS, GeoPandas, OSMnx) | Street-network distances to policy boundaries in rd2dnet, the capstone and the Chicago paper; per-market maps for about 30 markets in Kampala |
+| Machine learning and forecasting | OctaStats: a two-stage machine learning model (fighting-style classification, then matchup prediction), then a dynamic logit model with a public accuracy dashboard; ARIMA ridership forecasting; Time Series Analysis coursework (ARIMA, VAR and VECM) |
+| LLMs and retrieval-augmented generation | "Ask the Course AI," a RAG chatbot that answers student questions from course materials; research on LLMs as simulated economic agents with Expected Parrot's EDSL |
+| Software engineering and open source | rd2dnet released on PyPI and for R, with a Stata port in testing; Git and GitHub throughout; JavaScript web apps (course platform, games) |
+| Dashboards, visualization and communication | Regulatory activity dashboards; OctaStats live dashboard; interactive course visualizations (JSXGraph); NBER paper covered by Fortune, ABC7, Gothamist and the NBER Digest |
+| Teaching | Teaching assistant for Introductory Macroeconomics at NYU: two recitation sections, about 90 students, exams and grading |
 
 ## Research
 
-1. **Congestion Pricing and Emergency Medical Service Response: Evidence from New York City.** NBER Working Paper No. 35414 (2026), under review at the Journal of Health Economics. With Yulia Chikish, Gregory Colman, Dhaval Dave, Brad Humphreys and Zachary Santamaria.
-   - Zach's role: he built all of the data, wrote all of the code, ran every estimate and produced every table and figure.
+1. **Congestion Pricing and Emergency Medical Service Response: Evidence from New York City.** NBER Working Paper No. 35414 (2026), under review at the Journal of Health Economics. With Yulia Chikish, Gregory Colman, Dhaval Dave, Brad Humphreys and Zachary Santamaria. https://www.nber.org/papers/w35414
+   - Role: Zach built all of the data, wrote all of the code, ran every estimate and produced every table and figure.
    - Design: difference-in-discontinuities at the 60th Street boundary of Manhattan's congestion relief zone.
-   - Finding: total EMS travel times fell by 63 to 70 seconds (about 5 to 6 percent), with vehicle traffic near the boundary down 18 to 21 percent and no evidence of displacement to nearby areas.
+   - Result: total EMS travel times fell by 63 to 70 seconds (about 5 to 6 percent); vehicle traffic near the boundary fell 18 to 21 percent; no evidence of displacement to nearby areas.
    - Coverage: NBER Digest (September 2026), Fortune, ABC7, Gothamist, ProMarket (Stigler Center, Chicago Booth), Streetsblog NYC, Jalopnik.
-   - Presented by his coauthors at the Fiscal Policy Breakfast series at the Federal Reserve Bank of New York (co-hosted by the NYC Independent Budget Office and NYU Wagner) and at the Eastern Economic Association Annual Meeting, February 2027.
-   - https://www.nber.org/papers/w35414
-2. **Free College, Same Students? Enrollment and Diversion under Maine's Free Community College Scholarship** (2026), solo-authored working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798618
-   - Synthetic difference-in-differences comparing Maine with other states, on public IPEDS and National Student Clearinghouse data, with every estimate judged against a placebo distribution.
+   - Presented by coauthors at the Fiscal Policy Breakfast series at the Federal Reserve Bank of New York and at the Eastern Economic Association Annual Meeting, February 2027.
+2. **Free College, Same Students? Enrollment and Diversion under Maine's Free Community College Scholarship** (2026). Solo-authored working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798618
+   - Synthetic difference-in-differences comparing Maine with other states, using public IPEDS and National Student Clearinghouse data, with every estimate judged against a placebo distribution.
    - Full-time first-time enrollment at Maine's community colleges rose 51.6 percent over falls 2022 to 2024, the largest change in the placebo distribution under three donor pools and robust to four estimators.
-   - The point estimates imply that 61 to 74 percent of the gain came from students who would otherwise have enrolled at other colleges (an imprecise share), which matters for whether the program raises bachelor's completion.
-3. **Neighbours by Street: School Boundary Premia at Sparse Borders** (2026), solo-authored working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798140
-   - At 719 Chicago elementary-zone borders, compares the standard straight-line boundary design with a street-network design built on his rd2dnet package.
-   - The two agree at well-crossed borders (1.51 and 1.70 percent of price per 10 points of proficiency) and disagree at borders along rail lines, expressways or water; a rail-line placebo shows neither design isolates the school premium there.
-   - Recommends that studies whose borders follow barriers report both designs; fully reproducible from replication code.
-4. **Traffic, Transit, and the Toll: Causal Evidence from NYC's Congestion Pricing.** Senior capstone, 2026, advised by Dhaval Dave; Zach's own paper. Difference-in-discontinuities at the 60th Street boundary with distance measured along the road network, using C2Smart traffic camera and MTA ridership data. Near the boundary, passenger vehicles fell 20.6 percent and trucks 18.1 percent, pedestrians rose 13.5 percent and bicycles 19.8 percent, and ridership at boundary subway stations fell 24.7 percent. Presented at Bentley Undergraduate Research Day.
-5. **The Real Price of Clean Air: EPA Ozone Regulation** (2025). Regression discontinuity at the EPA ozone attainment threshold; estimates about $277 million a year in lost revenue for US manufacturers, a cost the EPA's own analysis leaves out. Written during his American Action Forum internship.
+   - Point estimates imply 61 to 74 percent of the gain came from students who would otherwise have enrolled at other colleges (an imprecise share).
+3. **Neighbours by Street: School Boundary Premia at Sparse Borders** (2026). Solo-authored working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798140
+   - At 719 Chicago elementary-zone borders, compares the standard straight-line boundary design with a street-network design built on rd2dnet.
+   - The two agree at well-crossed borders (1.51 and 1.70 percent of price per 10 points of proficiency) and diverge at borders along rail lines, expressways and water; a rail-line placebo shows neither design isolates the school premium there.
+   - Fully reproducible from the replication files.
+4. **Traffic, Transit, and the Toll: Causal Evidence from NYC's Congestion Pricing** (2026). Senior capstone advised by Dhaval Dave. Difference-in-discontinuities at the 60th Street boundary with road-network distance, using C2Smart traffic camera and MTA ridership data. Near the boundary, passenger vehicles fell 20.6 percent and trucks 18.1 percent, pedestrians rose 13.5 percent and bicycles 19.8 percent, and ridership at boundary subway stations fell 24.7 percent. Presented at Bentley Undergraduate Research Day.
+5. **The Real Price of Clean Air: EPA Ozone Regulation** (2025). Regression discontinuity at the EPA ozone attainment threshold; estimates about $277 million a year in lost revenue for US manufacturers. Written during the American Action Forum internship.
 6. **Polling as an Indicator, Not a Catalyst, for Election Outcomes: Evidence from the 2024 US Presidential Election** (2024). Scraped polling and prediction-market data in Python; triple difference-in-differences on polling exposure and turnout.
-7. **ARIMA Modeling of MBTA Ridership** (2025). Forecasts of Boston subway ridership from weather and season, in R, to show where service could change.
+7. **ARIMA Modeling of MBTA Ridership** (2025). Forecasts of Boston subway ridership from weather and season, in R.
 8. **Agentic LLMs for Economic and Game Theory Analysis** (in progress). Language models as simulated economic agents, using Expected Parrot's EDSL.
 
 ## Software
 
-- **rd2dnet** (Python and R; https://github.com/zwinship/rd2dnet, https://pypi.org/project/rd2dnet/). Boundary discontinuity designs where distance to the boundary runs along the street network instead of a straight line, with a choice of metric (meters, travel time and others). Extends rd2d (Cattaneo, Titiunik and Yu) with robust bias-corrected inference, uniform confidence bands, a bandwidth selector and CR2 cluster-robust errors, with the same results in both languages. Version 1 is released; version 2 is in development and a Stata port is in testing. Used for the network estimates in his paper Neighbours by Street.
+- **rd2dnet** (Python and R). https://github.com/zwinship/rd2dnet, https://pypi.org/project/rd2dnet/. Boundary discontinuity designs where distance to the boundary is measured along the street network (meters, travel time or other metrics) instead of a straight line. Extends rd2d (Cattaneo, Titiunik and Yu) with robust bias-corrected inference, uniform confidence bands, a bandwidth selector and CR2 cluster-robust errors, with matching results in both languages. Version 1 is released; version 2 is in development and a Stata port is in testing. Used for the network estimates in Neighbours by Street.
 
 ## Experience
 
-- **Research Assistant to Prof. Anna Vitali**, NYU Department of Economics, September 2026 to present. Maintains the Stata pipeline for a firm survey in Uganda: high-frequency data checks, cleaning, variable construction, survey preloads for later rounds and name matching. Cleaned and analyzed a market listing exercise covering about 30 markets in Kampala (per-market statistics, maps, summary tables). Also his MSQE Research Practicum.
+- **Research Assistant to Prof. Anna Vitali**, NYU Department of Economics, September 2026 to present. Maintains the Stata pipeline for a firm survey in Uganda: high-frequency data checks, cleaning, variable construction, preloads for later survey rounds and name matching. Cleaned and analyzed a market listing exercise covering about 30 markets in Kampala (per-market statistics, maps, summary tables).
 - **Teaching Assistant, Introductory Macroeconomics**, NYU, August 2026 to present. Leads two recitation sections (about 90 students), proctors and grades exams, manages grade entry.
 - **Economics Teaching Fellow**, NYU, Summer 2026.
-- **Instructional Content Assistant**, Bentley University, Summer 2026, with Prof. Naveen Sunder. Built an interactive 12-week Intermediate Microeconomics course site (visualizations, practice problems, flashcards, lecture content; HTML, JavaScript, JSXGraph) and "Ask the Course AI," a retrieval-augmented chatbot that answers students' questions from the course materials. https://falconeconsim.github.io
+- **Instructional Content Assistant**, Bentley University, Summer 2026, with Prof. Naveen Sunder. Built an interactive 12-week Intermediate Microeconomics course platform (visualizations, practice problems, flashcards, lecture content; HTML, JavaScript, JSXGraph) and "Ask the Course AI," a retrieval-augmented chatbot over the course materials. https://falconeconsim.github.io
 - **Research Assistant**, Bentley University Department of Economics, May to December 2025, with Prof. Savannah Adkins. Wrote Python scrapers to build a dataset of ASSA conference sessions and analyzed geographic coverage and representation in economics research with Python, Stata and text analysis.
-- **Regulatory Data Intern**, American Action Forum, Washington DC, May to August 2025. Automated the scraping and cleaning of the federal Unified Agenda so the team could analyze regulatory releases faster, built datasets and dashboards on regulatory activity, and published policy analysis.
+- **Regulatory Data Intern**, American Action Forum, Washington DC, May to August 2025. Automated the scraping and cleaning of the federal Unified Agenda, built datasets and dashboards on regulatory activity, and published policy analysis.
 
 ## Projects
 
-- **OctaStats**: UFC fight prediction model (version 2 is a dynamic logit model with an automated data pipeline) with a live public dashboard tracking its accuracy. https://octastats.github.io
-- **Tale of the Tape**: a daily UFC guessing game. https://taleofthetape.github.io
-- **Chesque**: a browser chess variant where every piece is a hero, with online play, bots and daily puzzles. https://chesque.pages.dev
-- **MBTA live LED map**: a Raspberry Pi that lights up an LED for every train running on Boston's subway, from the live MBTA feed. https://github.com/zwinship/MBTA_Live_Art
-- **Unlikely Instruments**: a blog on unusual data sources and proxy variables, first post planned for early 2027.
+- **OctaStats**: UFC fight prediction model (version 1: two-stage machine learning model; version 2: dynamic logit model with an automated data pipeline) and a live public dashboard tracking its accuracy. https://octastats.github.io
+- **Tale of the Tape**: daily UFC guessing game. https://taleofthetape.github.io
+- **Chesque**: browser chess variant with online play, bots and daily puzzles. https://chesque.pages.dev
+- **MBTA live LED map**: Raspberry Pi that lights an LED for every train running on Boston's subway, from the live MBTA feed. https://github.com/zwinship/MBTA_Live_Art
+- **Unlikely Instruments**: blog on unusual data sources and proxy variables, first post planned for early 2027.
 
-## Skills
+## Looking for
 
-- **Methods:** causal inference and econometrics broadly, including regression and boundary discontinuity, difference-in-differences and synthetic difference-in-differences, difference-in-discontinuities and panel methods; time series and forecasting; spatial and network analysis; machine learning; LLM and retrieval-augmented applications.
-- **Languages and tools:** Python (pandas, scikit-learn, statsmodels, web scraping), R, Stata, SQL, JavaScript and HTML, LaTeX, Git; GeoPandas, OSMnx and GIS; package development for PyPI and R.
-- **Domains:** transportation and urban economics, policy evaluation, regulation, development economics, computational economics.
-
-## What he is looking for
-
-Full-time roles starting May 2027 or later, as close to causal research as possible: economist, data scientist (causal inference, experimentation), applied scientist or quantitative researcher in tech and AI; transportation, urban and spatial analytics; think tanks and policy research; development organizations; economic consulting; government. New York City preferred; Boston, Washington DC, Maine and anywhere in the US welcome; on-site, hybrid or remote. US citizen; no visa sponsorship needed.
+Full-time roles starting May 2027 or later, as close to causal research as possible: economist, data scientist (causal inference, experimentation and measurement), applied scientist or quantitative researcher in tech and AI; transportation, urban and spatial analytics; think tanks and policy research; development organizations; economic consulting; government. New York City preferred; Boston, Washington DC, Maine and anywhere in the US welcome; on-site, hybrid or remote. US citizen; no visa sponsorship needed.
 
 ## Links
 
 - Portfolio: https://zwinship.github.io
-- CV: https://zwinship.github.io/about_me/resume.pdf
+- Résumé: https://zwinship.github.io/about_me/resume.pdf (text version: https://zwinship.github.io/cv.html)
 - GitHub: https://github.com/zwinship
 - LinkedIn: https://linkedin.com/in/zwinship
 - ORCID: https://orcid.org/0009-0005-8860-3715
