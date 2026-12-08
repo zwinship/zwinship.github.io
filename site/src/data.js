@@ -12,6 +12,12 @@ const RESEARCH_ITEMS = [
     note: 'Presented at the NY Fed Fiscal Policy Breakfast and the Eastern Economic Association, Feb 2027 (by coauthors).',
     body: [r('nber').body.replace(/^NBER Working Paper No\. 35414, under review at the Journal of Health Economics\. /, '')],
     links: r('nber').links, press: MEDIA },
+  { id: 'maine', title: r('maine').title, year: '2026', sub: 'Working paper, SSRN.',
+    blurb: "How Maine's tuition-free community college changed where recent graduates enroll, and how much of the gain came from other colleges.",
+    body: [r('maine').body], links: r('maine').links },
+  { id: 'schools', title: r('schools').title, year: '2026', sub: 'Working paper, SSRN. Built on rd2dnet.',
+    blurb: 'School boundary premia in Chicago when distance across the border is measured along streets.',
+    body: [r('schools').body], links: r('schools').links },
   { id: 'cz', title: r('cz').title, year: '2026', sub: 'Senior capstone, advised by Dhaval Dave.',
     blurb: 'Traffic, pedestrians and subway ridership on either side of the 60th Street boundary.',
     body: [r('cz').body], links: r('cz').links.filter(([h]) => h !== 'https://github.com/zwinship') },
@@ -33,7 +39,7 @@ const RESEARCH_ITEMS = [
 const SOFTWARE_ITEMS = [
   { id: 'rd2dnet', title: SOFTWARE.name, year: '2026', sub: 'Python and R. Version 2 in development.',
     blurb: 'Boundary discontinuity designs where distance runs along the street network.',
-    body: [...SOFTWARE.body, SOFTWARE.credit], links: SOFTWARE.links, install: SOFTWARE.platforms },
+    body: [...SOFTWARE.body, SOFTWARE.credit], links: [...SOFTWARE.links, ['https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798140', 'Neighbours by Street (uses rd2dnet)']], install: SOFTWARE.platforms },
 ];
 
 const EXPERIENCE_ITEMS = EXPERIENCE.map((e, i) => ({
