@@ -291,6 +291,7 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 </style>
 <!-- Visit counts (GoatCounter, cookie-free). -->
 <script data-goatcounter="https://zwinship.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../shared/track.js"></script>
 </head>
 <body class="scan">
 
@@ -1133,9 +1134,9 @@ musicBtn.onclick = () => { musicOn = !musicOn; paintMusic(); try{ localStorage.s
   if (musicGain) musicGain.gain.setTargetAtTime(musicOn ? 1 : 0, AC.currentTime, .1); else if (musicOn) startMusic(); };
 document.getElementById('wiiBtn').onclick = openSys;
 document.getElementById('sysClose').onclick = closeSys;
-document.getElementById('sysData').onclick = () => window.open(RESUME,'_blank','noopener');
+document.getElementById('sysData').onclick = () => { window.zwClick?.(RESUME); window.open(RESUME,'_blank','noopener'); };
 document.getElementById('sysSettings').onclick = () => { location.href = ASSET; };
-document.getElementById('sdBtn').onclick = () => { if (state==='menu'){ SFX.select(); window.open(RESUME,'_blank','noopener'); } };
+document.getElementById('sdBtn').onclick = () => { if (state==='menu'){ SFX.select(); window.zwClick?.(RESUME); window.open(RESUME,'_blank','noopener'); } };
 document.getElementById('mailBtn').onclick = () => { if(state!=='menu') return; SFX.select(); contentFrom='menu'; bubble.classList.remove('on');
   state='entering'; fader.classList.add('on'); setTimeout(() => { state='content'; showScreen('board'); fader.classList.remove('on'); }, 260); };
 

@@ -79,9 +79,23 @@ function Stop({ it }) {
   );
 }
 
+// Each section counts once per page load when it scrolls into view (GoatCounter event).
+const reached = new Set();
+
 // The coloured line fills in as the section scrolls past.
 function Line({ line }) {
   const ref = useRef(null);
+  useEffect(() => {
+    if (reached.has(line.id) || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || reached.has(line.id)) return;
+      reached.add(line.id);
+      window.zwTrack?.(`reached: ${line.name}`);
+      io.disconnect();
+    }, { rootMargin: '0px 0px -40% 0px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [line]);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 75%'] });
   const fill = useSpring(scrollYProgress, { stiffness: 260, damping: 40, restDelta: 0.001 });
   return (
