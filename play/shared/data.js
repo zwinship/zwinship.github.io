@@ -22,6 +22,48 @@ const RESEARCH = [
   ]
  },
  {
+  "id": "maine",
+  "title": "Free College, Same Students? Enrollment and Diversion under Maine's Free Community College Scholarship",
+  "year": "2026",
+  "meta": "Education Policy · Causal Inference",
+  "body": "In fall 2022 Maine made community college tuition-free for recent high school graduates, with no income limit. Using synthetic difference-in-differences on public IPEDS and National Student Clearinghouse data, comparing Maine with other states, full-time first-time enrollment at Maine's community colleges rose by 51.6 percent over falls 2022 to 2024. Maine residents starting at its community colleges rose by about 1,420 a year, while residents starting college anywhere rose by about 420, an estimate that cannot be distinguished from zero. Among recent graduates, losses at Maine's public four-year and private colleges and at colleges in other states roughly offset the community college gain: the point estimates imply that 61 to 74 percent of the gain came from other colleges, though these shares are imprecise. First-year persistence changed little and transfers to the University of Maine System rose.",
+  "tags": [
+   "Synthetic DiD",
+   "Education Policy",
+   "Causal Inference",
+   "IPEDS"
+  ],
+  "links": [
+   [
+    "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798618",
+    "SSRN"
+   ]
+  ]
+ },
+ {
+  "id": "schools",
+  "title": "Neighbours by Street: School Boundary Premia at Sparse Borders",
+  "year": "2026",
+  "meta": "Urban Economics · Boundary Discontinuity",
+  "body": "Boundary designs value schools by comparing house prices across attendance-zone borders, with distance measured in a straight line. Where few streets cross a border, two homes close in a straight line can be far apart by road. At 719 Chicago elementary-zone borders, this paper compares that design with a network design, built with rd2dnet, that compares each home only with homes reached through the same street crossing. At well-crossed borders the two agree, at 1.51 and 1.70 percent of price per 10 points of proficiency. At barrier borders, which follow rail lines, expressways or water or are rarely crossed by streets, they disagree, and a placebo using rail lines inside single zones suggests neither design isolates the school premium there. Studies whose borders follow barriers should report both designs.",
+  "tags": [
+   "rd2dnet",
+   "Boundary Discontinuity",
+   "Housing",
+   "Spatial"
+  ],
+  "links": [
+   [
+    "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7798140",
+    "SSRN"
+   ],
+   [
+    "https://github.com/zwinship/rd2dnet",
+    "rd2dnet"
+   ]
+  ]
+ },
+ {
   "id": "cz",
   "title": "Traffic, Transit, and the Toll: Causal Evidence from NYC's Congestion Pricing",
   "year": "2026",
