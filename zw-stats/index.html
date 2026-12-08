@@ -10,64 +10,125 @@
 <title>Site stats</title>
 <style>
 :root {
-  --bg: #f6f6f4; --card: #ffffff; --text: #191919; --muted: #666666; --line: #e4e4e0;
-  --bar: #257de0; --bar-hover: #1b64be; --track: #eef1f5; --warn: #b54708; --good: #027a48;
+  --bg: #f4f4f1; --card: #ffffff; --text: #191919; --muted: #666666; --faint: #8a8a8a; --line: #e6e6e1;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+  --rest: #d5d8dd; --track: #eef1f5;
+  --up: #027a48; --down: #b42318;
+  --q0: #f1f4f8; --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #0f4a96;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111111; --card: #191919; --text: #efefef; --muted: #9c9c9c; --line: #2c2c2c;
-    --bar: #338ced; --bar-hover: #6aabf1; --track: #232a33; --warn: #f79009; --good: #32d583;
+    --bg: #0f0f0f; --card: #191919; --text: #efefef; --muted: #a3a3a3; --faint: #7d7d7d; --line: #2b2b2b;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+    --rest: #4a4d52; --track: #24282e;
+    --up: #32d583; --down: #f97066;
+    --q0: #1f2329; --q1: #0f3a73; --q2: #1757ac; --q3: #2370cd; --q4: #338ced; --q5: #6aabf1; --q6: #b6d5f8;
     color-scheme: dark;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 14px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 72px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 13px; margin: 0 0 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; }
+h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+h3.sec { font-size: 18px; margin: 34px 0 12px; letter-spacing: -.01em; }
 button, input { font: inherit; }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
-.top .grow { flex: 1; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.top .grow { flex: 1; min-width: 160px; }
 .status { color: var(--muted); font-size: 13px; }
-.ranges { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
-.ranges button { border: 0; background: none; color: var(--text); padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+.ranges { display: flex; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 3px; overflow-x: auto; max-width: 100%; }
+.ranges button { border: 0; background: none; color: var(--text); padding: 5px 11px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .ranges button[aria-pressed="true"] { background: var(--text); color: var(--card); }
 .link { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(12, 1fr); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
-.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s12 { grid-column: span 12; }
-@media (max-width: 820px) { .s3 { grid-column: span 6; } .s4, .s6 { grid-column: span 12; } }
-.tile .num { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
-.loading .grid { opacity: .55; transition: opacity .2s; }
-.chart { position: relative; height: 180px; display: flex; align-items: flex-end; gap: 2px; padding-bottom: 20px; }
-.chart .col { flex: 1; height: 100%; display: flex; align-items: flex-end; position: relative; cursor: default; outline: none; }
-.chart .col .b { width: 100%; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 0; }
-.chart .col:hover .b, .chart .col:focus .b { background: var(--bar-hover); }
-.chart .col .b.zero { height: 1px !important; background: var(--line); border-radius: 0; }
-.chart .axis { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-.tip { position: fixed; pointer-events: none; background: var(--text); color: var(--card); padding: 6px 9px; border-radius: 6px; font-size: 12px; display: none; z-index: 10; white-space: nowrap; }
-.tip strong { font-size: 14px; display: block; }
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 0; }
-.rows .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rows .val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.rows .val small { color: var(--muted); font-weight: 400; margin-left: 4px; }
-.rows .track { grid-column: 1 / -1; height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
-.rows .track span { display: block; height: 100%; background: var(--bar); border-radius: 3px; }
-.empty { color: var(--muted); font-size: 13px; }
-.note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
-.verdict { font-size: 15px; margin: 4px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.s5 { grid-column: span 5; } .s7 { grid-column: span 7; } .s12 { grid-column: span 12; }
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(5, 1fr); margin-top: 18px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } .s5, .s7 { grid-column: span 12; } }
+.kpi .num { font-size: 32px; font-weight: 720; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.kpi .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.kpi .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 26px; }
+.delta { font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); }
+.delta.up { color: var(--up); } .delta.down { color: var(--down); }
+.spark { width: 90px; height: 26px; flex: none; }
+.spark polyline { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark .area { fill: var(--s1); opacity: .12; stroke: none; }
+.loading .grid, .loading .kpis { opacity: .6; transition: opacity .2s; }
+.verdict { font-size: 15px; margin: 14px 0 0; max-width: 820px; }
 .verdict b { font-variant-numeric: tabular-nums; }
+.note { color: var(--faint); font-size: 12px; margin: 12px 0 0; }
+.empty { color: var(--faint); font-size: 13px; padding: 6px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+/* Column chart */
+.cols { position: relative; height: 200px; display: flex; align-items: flex-end; gap: 2px; padding: 0 0 22px 34px; }
+.cols .yl { position: absolute; left: 0; font-size: 11px; color: var(--faint); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.cols .gl { position: absolute; left: 34px; right: 0; border-top: 1px solid var(--line); }
+.cols .col { flex: 1; height: 178px; display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 2px; position: relative; outline: none; z-index: 1; min-width: 0; }
+.cols .col > i { display: block; width: 100%; flex: none; }
+.cols .col > i:last-child { border-radius: 4px 4px 0 0; }
+.cols .col:hover > i, .cols .col:focus > i { filter: brightness(.9); }
+.cols .xl { position: absolute; bottom: 0; left: 34px; right: 0; display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); }
+/* Heatmap */
+.heat { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; font-size: 11px; color: var(--faint); }
+.heat .c { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--q0); outline: none; min-width: 0; }
+.heat .c:hover, .heat .c:focus { box-shadow: 0 0 0 2px var(--text) inset; }
+.heat .rl { align-self: center; }
+.heat .hl { white-space: nowrap; overflow: visible; }
+.scale { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--faint); margin-top: 10px; }
+.scale i { width: 16px; height: 10px; border-radius: 2px; display: inline-block; }
+/* Bar lists */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 6px 0; align-items: center; }
+.rows li.click { cursor: pointer; outline: none; }
+.rows li.click:hover > .name span, .rows li.click:focus > .name span { text-decoration: underline; }
+.rows .name { overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rows .name span:not(.tag) { overflow: hidden; text-overflow: ellipsis; }
+.rows .val { font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.rows .val small { color: var(--muted); font-weight: 400; min-width: 34px; text-align: right; }
+.rows .bar { grid-column: 1 / -1; height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.rows .bar span { display: block; height: 100%; background: var(--s1); border-radius: 3px; }
+.rows .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; flex: none; }
+.rows .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.rows .spark { width: 64px; height: 20px; }
+.rows .sub { grid-column: 1 / -1; margin: 2px 0 4px 4px; padding-left: 12px; border-left: 2px solid var(--line); font-size: 13px; cursor: default; }
+.rows .sub li { padding: 3px 0; }
+.funnel li { grid-template-columns: 150px minmax(0, 1fr) 84px; }
+.funnel .bar { grid-column: auto; height: 22px; border-radius: 5px; }
+.funnel .bar span { border-radius: 5px; }
+@media (max-width: 560px) {
+  .funnel li { grid-template-columns: minmax(0, 1fr) 76px; gap: 4px 10px; }
+  .funnel .name { grid-column: 1 / -1; }
+  .ranges { width: 100%; } .ranges button { flex: 1; padding: 5px 4px; }
+  .kpi .meta { flex-direction: column; align-items: flex-start; }
+  .kpi .num { font-size: 28px; }
+}
+/* Composition (100% stacked) bars */
+.comp { margin-bottom: 20px; }
+.comp:last-child { margin-bottom: 0; }
+.comp .ttl { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.comp .stack { display: flex; gap: 2px; height: 26px; border-radius: 6px; overflow: hidden; }
+.comp .stack i { display: block; height: 100%; min-width: 3px; outline: none; }
+.comp .stack i:hover, .comp .stack i:focus { filter: brightness(.88); }
+.comp .legend { margin: 8px 0 0; }
+.comp .legend b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip { position: fixed; pointer-events: none; background: var(--text); color: var(--card); padding: 7px 10px; border-radius: 7px; font-size: 12px; display: none; z-index: 10; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.tip strong { font-size: 14px; display: block; }
+.tip .r { display: flex; align-items: center; gap: 6px; }
+.tip .r i { width: 10px; height: 2px; display: inline-block; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.fact .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fact .lbl { color: var(--muted); font-size: 13px; }
 /* Sign-in */
 .login { max-width: 420px; margin: 12vh auto 0; }
 .login label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
 .login input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
 .login .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
 .login .go { margin-top: 16px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--text); color: var(--card); cursor: pointer; font-weight: 600; }
-.login .err { color: var(--warn); font-size: 13px; min-height: 1.4em; margin-top: 10px; }
-.login p { color: var(--muted); font-size: 13px; }
+.login .err { color: var(--down); font-size: 13px; min-height: 1.4em; margin-top: 10px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -87,49 +148,87 @@ button, input { font: inherit; }
     <div class="top">
       <h1 class="grow">Site stats</h1>
       <div class="ranges" role="group" aria-label="Date range">
-        <button data-r="1">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="all">All time</button>
+        <button data-r="1">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="all">All time</button>
       </div>
     </div>
-    <div class="top" style="margin-top:-6px">
+    <div class="top" style="margin-top:8px">
       <span class="status grow" id="status" aria-live="polite"></span>
       <button class="link" id="refresh" type="button">Refresh</button>
       <button class="link" id="signout" type="button">Sign out</button>
     </div>
 
+    <div class="kpis" id="kpis"></div>
+    <p class="verdict" id="verdict"></p>
+
+    <h3 class="sec">Traffic</h3>
     <div class="grid">
-      <div class="card tile s3"><div class="num" id="t-visitors">-</div><div class="lbl">Visitors</div></div>
-      <div class="card tile s3"><div class="num" id="t-people">-</div><div class="lbl">Likely people (moved, tapped or typed)</div></div>
-      <div class="card tile s3"><div class="num" id="t-read">-</div><div class="lbl">Stayed 30 seconds or more</div></div>
-      <div class="card tile s3"><div class="num" id="t-cv">-</div><div class="lbl">Opened the CV</div></div>
-
       <div class="card s12">
-        <h2 id="chart-title">Visitors per day</h2>
-        <div class="chart" id="chart" role="img"></div>
-        <p class="verdict" id="verdict"></p>
+        <h2 id="t-title">Visitors per day</h2>
+        <div class="legend" id="t-legend"></div>
+        <div class="cols" id="t-chart" role="img"></div>
+        <p class="note" id="t-note"></p>
       </div>
+      <div class="card s7">
+        <h2>When they visit</h2>
+        <div id="heat"></div>
+        <p class="note">Visitors by weekday and hour, in the time zone set in GoatCounter.</p>
+      </div>
+      <div class="card s5">
+        <h2>Where they come from</h2>
+        <div id="sources"></div>
+      </div>
+    </div>
 
-      <div class="card s6"><h2>How far people read</h2><ul class="rows" id="l-reach"></ul>
-        <p class="note">Share of visitors whose screen reached each section. Research sits just under the bio, so it is near 100%.</p></div>
-      <div class="card s6"><h2>Clicks</h2><ul class="rows" id="l-clicks"></ul></div>
+    <h3 class="sec">Engagement</h3>
+    <div class="grid">
+      <div class="card s7">
+        <h2>From landing to action</h2>
+        <ul class="rows funnel" id="funnel"></ul>
+        <p class="note">Each step as a share of visitors. Research sits right under the bio, so it isn't shown; nearly everyone reaches it.</p>
+      </div>
+      <div class="card s5">
+        <h2>Clicks</h2>
+        <ul class="rows" id="clicks"></ul>
+      </div>
+      <div class="card s7">
+        <h2>Items opened <small>(share of visitors)</small></h2>
+        <ul class="rows" id="items"></ul>
+      </div>
+      <div class="card s5">
+        <h2>Referrers <small>(click one for its pages)</small></h2>
+        <ul class="rows" id="refs"></ul>
+        <h2 style="margin-top:20px">Tagged links <small>(?ref=)</small></h2>
+        <ul class="rows" id="camps"></ul>
+      </div>
+    </div>
 
-      <div class="card s6"><h2>Items opened</h2><ul class="rows" id="l-items"></ul></div>
-      <div class="card s6"><h2>Where they came from</h2><ul class="rows" id="l-refs"></ul>
-        <h2 style="margin-top:18px">Tagged links (?ref=)</h2><ul class="rows" id="l-camp"></ul></div>
-
-      <div class="card s4"><h2>Locations</h2><ul class="rows" id="l-loc"></ul></div>
-      <div class="card s4"><h2>Devices</h2><ul class="rows" id="l-sizes"></ul>
-        <h2 style="margin-top:18px">Systems</h2><ul class="rows" id="l-sys"></ul></div>
-      <div class="card s4"><h2>Browsers</h2><ul class="rows" id="l-br"></ul>
-        <h2 style="margin-top:18px">Fun versions</h2><ul class="rows" id="l-fun"></ul></div>
+    <h3 class="sec">Audience</h3>
+    <div class="grid">
+      <div class="card s7">
+        <h2>Devices and software</h2>
+        <div id="comps"></div>
+      </div>
+      <div class="card s5">
+        <h2>Countries <small>(click one for regions)</small></h2>
+        <ul class="rows" id="locs"></ul>
+        <h2 style="margin-top:20px">Languages</h2>
+        <ul class="rows" id="langs"></ul>
+      </div>
+      <div class="card s12">
+        <h2>People or bots?</h2>
+        <div class="facts" id="facts"></div>
+        <p class="note">Signs of a person: moving the mouse, tapping or typing, and staying a while. Bots and link previews usually load the page and do nothing. Linux desktops and software-driven browsers lean bot; phones are almost always people.</p>
+      </div>
     </div>
   </div>
 </div>
-<div class="tip" id="tip"></div>
+<div class="tip" id="tip" role="tooltip"></div>
 
 <script>
 'use strict';
 const API = 'https://zwinship.goatcounter.com/api/v0';
-const FIRST_DAY = '2026-12-01';               // tracking started in December 2026
+const FIRST_DAY = '2026-12-01';                // tracking started in December 2026
+const SIGNALS_FROM = '2026-12-08';             // people, clicks and reading events start here
 const SECTIONS = ['Research', 'Software', 'Experience', 'Projects', 'Education'];
 const REFRESH_MS = 300000;                     // live refresh every 5 minutes while the tab is visible
 // GoatCounter allows 4 API requests a second and 500 an hour, and the browser sends two per call
@@ -137,7 +236,7 @@ const REFRESH_MS = 300000;                     // live refresh every 5 minutes w
 const GAP_MS = 700;
 const $ = id => document.getElementById(id);
 
-// The key lives only in this browser (localStorage if remembered, else this tab only).
+// ---------- key storage and API ----------
 const store = {
   get() { try { return localStorage.getItem('gc-key') || sessionStorage.getItem('gc-key'); } catch { return null; } },
   set(k, remember) { try { (remember ? localStorage : sessionStorage).setItem('gc-key', k); } catch { /* storage blocked */ } },
@@ -145,7 +244,7 @@ const store = {
 };
 let key = store.get();
 let range = (() => { try { return localStorage.getItem('gc-range') || '7'; } catch { return '7'; } })();
-let timer = null, busy = false, lastCall = 0, lastLoad = 0;
+let timer = null, busy = false, lastCall = 0, lastLoad = 0, gen = 0;
 
 class AuthError extends Error {}
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -171,155 +270,408 @@ async function get(path, params = {}, attempt = 0) {
   return res.json();
 }
 
-// GoatCounter wants whole hours, in UTC.
-const iso = d => d.toISOString().replace(/:\d\d\.\d{3}Z$/, ':00Z').replace(/T(\d\d):\d\d:/, 'T$1:00:');
-function span() {
-  const end = new Date(); end.setUTCMinutes(0, 0, 0); end.setUTCHours(end.getUTCHours() + 1);
-  let start;
-  if (range === 'all') start = new Date(FIRST_DAY + 'T00:00:00Z');
-  else { start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (Number(range) - 1)); start.setUTCMinutes(0, 0, 0); }
-  return { start: iso(start), end: iso(end) };
+// ---------- dates ----------
+const ymd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const atNoon = s => new Date(s + 'T12:00:00');
+const iso = d => { const x = new Date(d); x.setUTCMinutes(0, 0, 0); return x.toISOString().replace(/\.\d{3}Z$/, 'Z'); };
+function periods() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const n = range === 'all' ? Math.max(1, Math.round((today - atNoon(FIRST_DAY)) / 864e5) + 1) : Number(range);
+  const start = new Date(today); start.setDate(start.getDate() - (n - 1));
+  const end = new Date(); end.setMinutes(0, 0, 0); end.setHours(end.getHours() + 1);
+  const pStart = new Date(start); pStart.setDate(pStart.getDate() - n);
+  const days = [], pdays = [];
+  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) days.push(ymd(d));
+  for (let d = new Date(pStart); d < start; d.setDate(d.getDate() + 1)) pdays.push(ymd(d));
+  return { n, days, pdays, cur: { start: iso(start), end: iso(end) }, prev: range === 'all' ? null : { start: iso(pStart), end: iso(start) } };
+}
+const fmtDay = s => atNoon(s).toLocaleDateString([], { month: 'short', day: 'numeric' });
+const fmtHour = h => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
+
+// ---------- small DOM helpers (API text always goes in as text, never HTML) ----------
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sparkline(values, w = 90, ht = 26) {
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${ht}`); svg.setAttribute('class', 'spark'); svg.setAttribute('aria-hidden', 'true');
+  if (values.length < 2) return svg;
+  const max = Math.max(1, ...values), step = w / (values.length - 1);
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(ht - 2 - (ht - 4) * v / max).toFixed(1)}`);
+  const area = document.createElementNS(SVGNS, 'polygon');
+  area.setAttribute('points', `0,${ht} ${pts.join(' ')} ${w},${ht}`); area.setAttribute('class', 'area');
+  const line = document.createElementNS(SVGNS, 'polyline'); line.setAttribute('points', pts.join(' '));
+  svg.append(area, line);
+  return svg;
+}
+// Tooltip: a strong value line, then label rows [[color|null, text], ...].
+function tipOn(target, build) {
+  const show = () => {
+    const tip = $('tip'); tip.textContent = '';
+    const { value, rows = [] } = build();
+    tip.append(h('strong', null, value));
+    for (const [c, t] of rows) { const r = h('div', 'r'); if (c) { const i = h('i'); i.style.background = c; r.append(i); } r.append(t); tip.append(r); }
+    tip.style.display = 'block';
+    const b = target.getBoundingClientRect();
+    tip.style.left = `${Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, b.left + b.width / 2 - tip.offsetWidth / 2))}px`;
+    const top = b.top - tip.offsetHeight - 8;
+    tip.style.top = `${top < 8 ? b.bottom + 8 : top}px`;
+  };
+  const hide = () => { $('tip').style.display = 'none'; };
+  target.addEventListener('pointerenter', show); target.addEventListener('focus', show);
+  target.addEventListener('pointerleave', hide); target.addEventListener('blur', hide);
+  if (!target.hasAttribute('tabindex')) target.tabIndex = 0;
 }
 
+// ---------- data shaping ----------
+// Index a /stats/hits response: page views, events, and per-day / per-hour series.
+function shape(hits, days) {
+  const ev = new Map(), views = [];
+  for (const x of hits) (x.event ? ev.set(x.path, x) : views.push(x));
+  const byDay = x => new Map((x?.stats || []).map(d => [d.day, d]));
+  const daily = x => { const m = byDay(x); return days.map(d => m.get(d)?.daily || 0); };
+  const hourly = x => { const m = byDay(x); return days.map(d => m.get(d)?.hourly || new Array(24).fill(0)); };
+  const visit = ev.get('visit'), home = views.find(x => x.path === '/');
+  // Visitors per day: the once-per-tab "visit" event where it exists, otherwise home page views.
+  const vD = daily(visit), hD = daily(home), vH = hourly(visit), hH = hourly(home);
+  const base = days.map((_, i) => vD[i] || hD[i]);
+  const baseHourly = days.map((_, i) => (vD[i] ? vH[i] : hH[i]));
+  const count = name => ev.get(name)?.count || 0;
+  const evDaily = name => daily(ev.get(name));
+  const evHourly = name => hourly(ev.get(name));
+  const visitors = base.reduce((a, b) => a + b, 0);
+  return { ev, views, base, baseHourly, count, evDaily, evHourly, daily, visitors };
+}
+function kpiValues(s) {
+  const clicks = [...s.ev.keys()].filter(k => k.startsWith('click: '));
+  return {
+    visitors: s.visitors, people: s.count('interacted'), stayed: s.count('stayed 30s'),
+    cv: s.count('click: CV'), clicks: clicks.reduce((a, k) => a + s.count(k), 0),
+  };
+}
+
+// ---------- rendering: things that come from page and event counts ----------
+let state = {};
+function renderHits() {
+  const { p, cur, prev } = state;
+  if (!cur) return;
+  const k = kpiValues(cur), kp = prev ? kpiValues(prev) : null;
+  const clickSeries = p.days.map((_, i) => [...cur.ev.keys()].filter(x => x.startsWith('click: ')).reduce((a, x) => a + cur.evDaily(x)[i], 0));
+  const cards = [
+    ['visitors', 'Visitors', k.visitors, cur.base],
+    ['people', 'Likely people', k.people, cur.evDaily('interacted'), k.visitors ? `${pct(k.people, k.visitors)}%` : ''],
+    ['stayed', 'Stayed 30 seconds+', k.stayed, cur.evDaily('stayed 30s')],
+    ['cv', 'Opened the CV', k.cv, cur.evDaily('click: CV')],
+    ['clicks', 'Link clicks', k.clicks, clickSeries],
+  ];
+  const box = $('kpis'); box.textContent = '';
+  for (const [id, label, val, series, extra] of cards) {
+    const c = h('div', 'card kpi');
+    c.append(h('div', 'num', val), h('div', 'lbl', extra ? `${label} · ${extra} of visitors` : label));
+    const meta = h('div', 'meta');
+    if (kp) {
+      const was = kp[id], d = h('span', 'delta');
+      if (!was && !val) d.textContent = 'No change';
+      else if (!was) { d.textContent = 'New this period'; d.classList.add('up'); }
+      else { const ch = Math.round(100 * (val - was) / was); d.textContent = `${ch > 0 ? '▲ ' : ch < 0 ? '▼ ' : ''}${Math.abs(ch)}% vs previous`; if (ch) d.classList.add(ch > 0 ? 'up' : 'down'); }
+      d.title = `Previous ${range === '1' ? 'day' : `${p.n} days`}: ${was}`;
+      meta.append(d);
+    } else meta.append(h('span', 'delta', range === 'all' ? 'Since tracking began' : ''));
+    if (series && p.days.length > 1) meta.append(sparkline(series));
+    c.append(meta);
+    box.append(c);
+  }
+
+  const v = $('verdict'); v.textContent = '';
+  if (k.visitors) {
+    const bots = cur.count('automated browser');
+    v.append('About ', h('b', null, `${k.people} of ${k.visitors}`), ' visitors look like people');
+    v.append(k.stayed ? `, and ${k.stayed} stayed at least 30 seconds. ` : '. ');
+    if (bots) v.append(`${bots} came in a browser driven by software (some AI agents and test tools). `);
+    if (k.cv) v.append(`The CV was opened ${k.cv} time${k.cv === 1 ? '' : 's'}.`);
+  } else v.textContent = 'No visitors in this period yet.';
+
+  drawTraffic(); drawHeat(); drawFunnel(); drawClicks(); drawItems(); drawFacts();
+}
+
+function niceMax(m) { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); for (const s of [1, 2, 2.5, 5, 10]) if (s * p >= m) return s * p; return m; }
+function drawTraffic() {
+  const { p, cur } = state, el = $('t-chart');
+  el.textContent = '';
+  const blue = css('--s1'), grey = css('--rest');
+  let pts;
+  if (range === '1') {
+    const last = p.days.length - 1;
+    const hv = cur.baseHourly[last] || [], ih = cur.evHourly('interacted')[last] || [];
+    pts = hv.slice(0, new Date().getHours() + 1).map((n, hr) => ({ label: fmtHour(hr), total: n, people: Math.min(n, ih[hr] || 0) }));
+    $('t-title').textContent = 'Visitors per hour, today';
+  } else {
+    const people = cur.evDaily('interacted');
+    pts = p.days.map((d, i) => ({ label: fmtDay(d), total: cur.base[i], people: Math.min(cur.base[i], people[i]) }));
+    if (p.days.length > 60) {   // weekly bars for long ranges
+      const wk = [];
+      pts.forEach((x, i) => { if (i % 7 === 0) wk.push({ label: `Week of ${x.label}`, total: 0, people: 0 }); const w = wk[wk.length - 1]; w.total += x.total; w.people += x.people; });
+      pts = wk;
+      $('t-title').textContent = 'Visitors per week';
+    } else $('t-title').textContent = 'Visitors per day';
+  }
+  const lg = $('t-legend'); lg.textContent = '';
+  for (const [c, t] of [[blue, 'Interacted (likely people)'], [grey, 'No interaction recorded']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, t); lg.append(s); }
+  if (!pts.length) { el.append(h('div', 'empty', 'No data yet.')); return; }
+  const top = niceMax(Math.max(1, ...pts.map(x => x.total))), H = 178;
+  for (const f of [1, .5, 0]) {
+    const y = `${(1 - f) * H}px`;
+    const gl = h('div', 'gl'); gl.style.top = y; el.append(gl);
+    const yl = h('div', 'yl', Math.round(top * f)); yl.style.top = y; el.append(yl);
+  }
+  for (const x of pts) {
+    const col = h('div', 'col');
+    const rest = x.total - x.people;
+    if (x.people) { const i = h('i'); i.style.height = `${Math.max(2, H * x.people / top - 1)}px`; i.style.background = blue; col.append(i); }
+    if (rest) { const i = h('i'); i.style.height = `${Math.max(2, H * rest / top - 1)}px`; i.style.background = grey; col.append(i); }
+    tipOn(col, () => ({ value: `${x.total} visitor${x.total === 1 ? '' : 's'}`, rows: [[null, x.label], [blue, `${x.people} interacted`], [grey, `${rest} no interaction recorded`]] }));
+    el.append(col);
+  }
+  const xl = h('div', 'xl'); xl.append(h('span', null, pts[0].label));
+  if (pts.length > 2) xl.append(h('span', null, pts[Math.floor(pts.length / 2)].label));
+  if (pts.length > 1) xl.append(h('span', null, pts[pts.length - 1].label));
+  el.append(xl);
+  el.setAttribute('aria-label', pts.map(x => `${x.label}: ${x.total}`).join(', '));
+  $('t-note').textContent = p.days[0] < SIGNALS_FROM ? 'Interaction tracking started Dec 8, 2026, so earlier visits show as no interaction recorded.' : '';
+}
+
+function drawHeat() {
+  const { p, cur } = state, el = $('heat');
+  el.textContent = '';
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  p.days.forEach((d, i) => { const wd = (atNoon(d).getDay() + 6) % 7; (cur.baseHourly[i] || []).forEach((n, hr) => { grid[wd][hr] += n; }); });
+  const max = Math.max(0, ...grid.flat());
+  const steps = ['--q0', '--q1', '--q2', '--q3', '--q4', '--q5', '--q6'].map(css);
+  const g = h('div', 'heat');
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  g.append(h('div'));
+  for (let hr = 0; hr < 24; hr++) g.append(h('div', 'hl', hr % 6 === 0 ? fmtHour(hr) : ''));
+  grid.forEach((row, wd) => {
+    g.append(h('div', 'rl', names[wd]));
+    row.forEach((n, hr) => {
+      const c = h('div', 'c');
+      c.style.background = n ? steps[Math.max(1, Math.ceil(6 * n / max))] : steps[0];
+      tipOn(c, () => ({ value: `${n} visitor${n === 1 ? '' : 's'}`, rows: [[null, `${names[wd]}, ${fmtHour(hr)} to ${fmtHour((hr + 1) % 24)}`]] }));
+      g.append(c);
+    });
+  });
+  el.append(g);
+  const sc = h('div', 'scale'); sc.append('Fewer ');
+  for (const s of steps) { const i = h('i'); i.style.background = s; sc.append(i); }
+  sc.append(' More'); el.append(sc);
+}
+
+function drawFunnel() {
+  const { cur } = state, ul = $('funnel');
+  ul.textContent = '';
+  const V = cur.visitors;
+  if (!V) { ul.append(h('li', 'empty', 'Nothing yet.')); return; }
+  const steps = [
+    ['Visited', V],
+    ['Interacted', cur.count('interacted')],
+    ...SECTIONS.slice(1).map(s => [`Reached ${s}`, cur.count(`reached: ${s}`)]),
+    ['Stayed 30s+', cur.count('stayed 30s')],
+    ['Opened the CV', cur.count('click: CV')],
+  ];
+  for (const [label, n] of steps) {
+    const li = h('li');
+    const bar = h('span', 'bar'); const f = h('span'); f.style.width = `${Math.min(100, 100 * n / V)}%`; bar.append(f);
+    const val = h('span', 'val'); val.append(String(n), h('small', null, `${pct(n, V)}%`));
+    li.append(h('span', 'name', label), bar, val);
+    ul.append(li);
+  }
+}
+
+// A ranked list with counts, a thin bar, and optional sparkline, tag, colour dot and drill-down.
+function barRows(ul, data, { empty = 'Nothing yet.', of = null, spark = false, tag = null, color = null, onOpen = null } = {}) {
+  ul.textContent = '';
+  if (!data.length) { ul.append(h('li', 'empty', empty)); return; }
+  const max = of || Math.max(1, ...data.map(d => d.n));
+  for (const d of data) {
+    const li = h('li');
+    const name = h('span', 'name');
+    if (color) { const dot = h('i', 'dot'); dot.style.background = color(d); name.append(dot); }
+    const t = h('span', null, d.label); t.title = d.label; name.append(t);
+    const tg = tag && tag(d); if (tg) name.append(h('span', 'tag', tg));
+    const val = h('span', 'val');
+    if (spark && d.series) val.append(sparkline(d.series, 64, 20));
+    val.append(String(d.n));
+    if (of) val.append(h('small', null, `${pct(d.n, of)}%`));
+    const bar = h('span', 'bar'); const f = h('span'); f.style.width = `${Math.min(100, 100 * d.n / max)}%`; if (color) f.style.background = color(d); bar.append(f);
+    li.append(name, val, bar);
+    if (onOpen) {
+      li.className = 'click'; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-expanded', 'false');
+      const toggle = async () => {
+        const open = li.querySelector('.sub');
+        if (open) { open.remove(); li.setAttribute('aria-expanded', 'false'); return; }
+        const sub = h('ul', 'rows sub'); sub.append(h('li', 'empty', 'Loading…')); li.append(sub); li.setAttribute('aria-expanded', 'true');
+        try {
+          const rows = await onOpen(d);
+          sub.textContent = '';
+          if (!rows.length) sub.append(h('li', 'empty', 'No detail recorded.'));
+          for (const r of rows) { const x = h('li'); const nm = h('span', 'name'); const s = h('span', null, r.label); s.title = r.label; nm.append(s); x.append(nm, h('span', 'val', String(r.n))); sub.append(x); }
+        } catch (e) { sub.textContent = ''; sub.append(h('li', 'empty', 'Could not load. Try again in a moment.')); }
+      };
+      li.addEventListener('click', e => { if (!e.target.closest('.sub')) toggle(); });
+      li.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === li) { e.preventDefault(); toggle(); } });
+    }
+    ul.append(li);
+  }
+}
+
+const CLICK_GROUP = n => /^(CV|email|LinkedIn|GitHub|ORCID|Google Scholar)$/.test(n) ? 'Contact' : /paper|SSRN|^GitHub: /.test(n) ? 'Work' : /version$/.test(n) ? 'Fun' : 'Other';
+function drawClicks() {
+  const { cur, p } = state;
+  const data = [...cur.ev.keys()].filter(k => k.startsWith('click: '))
+    .map(k => ({ label: k.slice(7), n: cur.count(k), series: cur.evDaily(k) })).filter(d => d.n).sort((a, b) => b.n - a.n);
+  barRows($('clicks'), data, { tag: d => CLICK_GROUP(d.label), spark: p.days.length > 1, empty: 'No clicks yet. Clicks are tracked from Dec 8, 2026.' });
+}
+function drawItems() {
+  const { cur, p } = state;
+  const pretty = x => x.path === '/fun' ? 'Fun versions page' : /\/play\/wii/.test(x.path) ? 'Wii version' : /\/play\/win98/.test(x.path) ? 'Windows 98 version' : (x.title || x.path).replace(/, Zach Winship$/, '');
+  const data = cur.views.filter(x => x.path.startsWith('/item/') || /^\/(fun|play\/)/.test(x.path))
+    .map(x => ({ label: pretty(x), n: x.count, series: cur.daily(x), fun: !x.path.startsWith('/item/') }))
+    .filter(d => d.n).sort((a, b) => b.n - a.n);
+  barRows($('items'), data, { spark: p.days.length > 1, tag: d => d.fun ? 'Fun' : null, of: cur.visitors || null });
+}
+function drawFacts() {
+  const { cur, lists } = state, el = $('facts');
+  if (!cur) return;
+  el.textContent = '';
+  const V = cur.visitors, people = cur.count('interacted'), bots = cur.count('automated browser');
+  const sys = lists?.systems || [], sizes = lists?.sizes || [];
+  const tot = a => a.reduce((s, x) => s + x.count, 0);
+  const linux = sys.filter(x => /linux|ubuntu/i.test(x.name) && !/android/i.test(x.name)).reduce((s, x) => s + x.count, 0);
+  const phones = sizes.filter(x => /phone/i.test(x.name)).reduce((s, x) => s + x.count, 0);
+  const facts = [
+    [V ? `${pct(people, V)}%` : '-', 'of visitors interacted'],
+    [V ? `${pct(Math.max(0, V - people), V)}%` : '-', 'did nothing (bots, previews, quick glances)'],
+    [String(bots), 'software-driven browsers'],
+    [sys.length ? `${pct(linux, tot(sys))}%` : '-', 'on Linux desktops'],
+    [sizes.length ? `${pct(phones, tot(sizes))}%` : '-', 'on phones'],
+  ];
+  for (const [n, l] of facts) { const f = h('div', 'fact'); f.append(h('div', 'num', n), h('div', 'lbl', l)); el.append(f); }
+}
+
+// ---------- rendering: sources, referrers, audience ----------
+const SLOTS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+const SOURCE_ORDER = ['AI assistants', 'Search', 'Social', 'Other websites', 'Direct or hidden'];
+function sourceOf(name) {
+  const n = (name || '').toLowerCase();
+  if (!n || n === '(unknown)' || n === 'direct' || n === '(no data)') return 'Direct or hidden';
+  if (/chatgpt|openai|perplexity|claude\.ai|anthropic|gemini|copilot|you\.com|phind|poe\.com|deepseek|mistral|meta\.ai/.test(n)) return 'AI assistants';
+  if (/google|bing|duckduckgo|yahoo|ecosia|brave|baidu|yandex|startpage|qwant|kagi/.test(n)) return 'Search';
+  if (/linkedin|lnkd|twitter|x\.com|t\.co|facebook|reddit|instagram|bsky|bluesky|mastodon|threads|ycombinator|slack|discord|teams/.test(n)) return 'Social';
+  return 'Other websites';
+}
+function fold(list, order, classify) {
+  const m = new Map(order.map(o => [o, { label: o, n: 0, detail: [] }]));
+  for (const x of list) { const g = m.get(classify(x.name || '')) || m.get(order[order.length - 1]); g.n += x.count; g.detail.push(x); }
+  return order.map(o => m.get(o));
+}
+// One whole split into parts: a 100% bar, colours fixed by category (never by rank), legend with shares.
+function compBar(title, groups, order, note) {
+  const wrap = h('div', 'comp');
+  const total = groups.reduce((a, g) => a + g.n, 0);
+  const ttl = h('div', 'ttl'); ttl.append(h('span', null, title), h('span', null, total ? `${total} visitors` : '')); wrap.append(ttl);
+  if (!total) { wrap.append(h('div', 'empty', 'Nothing yet.')); return wrap; }
+  const st = h('div', 'stack'), lg = h('div', 'legend');
+  for (const g of groups.filter(g => g.n)) {
+    const color = css(SLOTS[order.indexOf(g.label)] || '--rest');
+    const seg = h('i'); seg.style.background = color; seg.style.flex = `${g.n} 1 0`;
+    seg.setAttribute('aria-label', `${g.label}: ${g.n}`);
+    tipOn(seg, () => ({ value: `${pct(g.n, total)}%`, rows: [[color, `${g.label}: ${g.n}`], ...g.detail.slice(0, 5).map(d => [null, `${d.name || 'Unknown'}: ${d.count}`])] }));
+    st.append(seg);
+    const s = h('span'); const i = h('i'); i.style.background = color; s.append(i, `${g.label} `, h('b', null, `${pct(g.n, total)}%`)); lg.append(s);
+  }
+  wrap.append(st, lg);
+  if (note) wrap.append(h('p', 'note', note));
+  return wrap;
+}
+async function detail(page, id) {
+  const r = await get(`/stats/${page}/${encodeURIComponent(id)}`, { ...state.p.cur, limit: 10 });
+  return (r.stats || []).map(x => ({ label: x.name || 'Unknown', n: x.count }));
+}
+function drawLists() {
+  const L = state.lists;
+  if (!L) return;
+  const refs = L.toprefs || [];
+  const src = $('sources'); src.textContent = '';
+  src.append(compBar('Traffic sources', fold(refs, SOURCE_ORDER, sourceOf), SOURCE_ORDER,
+    'AI assistants = people clicking your link inside ChatGPT, Perplexity, Copilot and similar. Hover a segment for the sites in it.'));
+  barRows($('refs'), refs.map(r => ({ label: r.name || 'Direct or hidden', n: r.count, id: r.id, src: sourceOf(r.name) })), {
+    color: d => css(SLOTS[SOURCE_ORDER.indexOf(d.src)]), onOpen: d => detail('toprefs', d.id ?? d.label),
+  });
+  barRows($('camps'), (L.campaigns || []).map(c => ({ label: c.name, n: c.count, id: c.id })), {
+    empty: 'None yet. Add ?ref=company to links you send out.', onOpen: d => detail('campaigns', d.id ?? d.label),
+  });
+  const comps = $('comps'); comps.textContent = '';
+  const DEV = ['Computers', 'Phones', 'Tablets', 'Unknown'];
+  comps.append(compBar('Devices', fold(L.sizes || [], DEV, n => /phone/i.test(n) ? 'Phones' : /tablet/i.test(n) ? 'Tablets' : /monitor|computer|desktop|laptop/i.test(n) ? 'Computers' : 'Unknown'), DEV));
+  const SYS = ['Windows', 'macOS', 'iOS', 'Android', 'Linux', 'Other'];
+  comps.append(compBar('Systems', fold(L.systems || [], SYS, n => /windows/i.test(n) ? 'Windows' : /mac ?os|os x|macintosh/i.test(n) ? 'macOS' : /ios|iphone|ipad/i.test(n) ? 'iOS' : /android/i.test(n) ? 'Android' : /linux|ubuntu|chrome ?os/i.test(n) ? 'Linux' : 'Other'), SYS));
+  const BR = ['Chrome', 'Safari', 'Edge', 'Firefox', 'Other'];
+  comps.append(compBar('Browsers', fold(L.browsers || [], BR, n => /edge/i.test(n) ? 'Edge' : /firefox/i.test(n) ? 'Firefox' : /safari/i.test(n) ? 'Safari' : /chrom/i.test(n) ? 'Chrome' : 'Other'), BR,
+    'Hover a segment for exact names. Chrome includes Brave, Arc and other browsers that report as Chrome.'));
+  barRows($('locs'), (L.locations || []).map(x => ({ label: x.name || 'Unknown', n: x.count, id: x.id })), {
+    of: state.cur?.visitors || null, onOpen: d => detail('locations', d.id ?? d.label),
+  });
+  barRows($('langs'), (L.languages || []).map(x => ({ label: x.name || 'Unknown', n: x.count })), {
+    empty: 'Nothing yet. Turn on Languages in GoatCounter settings to collect this.',
+  });
+  drawFacts();
+}
+
+// ---------- loading ----------
 async function load() {
   if (busy) return;
   busy = true;
+  const my = ++gen;
   lastLoad = Date.now();
   document.body.classList.add('loading');
   $('status').textContent = 'Updating…';
+  const p = periods(), missed = [];
   try {
-    const s = span();
-    const hits = await get('/stats/hits', { ...s, limit: 100 });
-    const lists = {}, missed = [];
-    for (const page of ['toprefs', 'locations', 'sizes', 'systems', 'browsers', 'campaigns']) {
-      try { lists[page] = (await get(`/stats/${page}`, { ...s, limit: 12 })).stats || []; }
-      catch (e) { if (e instanceof AuthError) throw e; lists[page] = []; missed.push(page); }
+    const hits = await get('/stats/hits', { ...p.cur, limit: 100 });
+    if (my !== gen) return;
+    state = { ...state, p, cur: shape(hits.hits || [], p.days), prev: null };
+    renderHits();
+    if (p.prev) {
+      try { const ph = await get('/stats/hits', { ...p.prev, limit: 100 }); if (my !== gen) return; state.prev = shape(ph.hits || [], p.pdays); renderHits(); }
+      catch (e) { if (e instanceof AuthError) throw e; missed.push('previous period'); }
     }
-    render(hits.hits || [], lists);
+    const lists = {};
+    for (const page of ['toprefs', 'locations', 'sizes', 'systems', 'browsers', 'campaigns', 'languages']) {
+      try { lists[page] = (await get(`/stats/${page}`, { ...p.cur, limit: page === 'toprefs' ? 25 : 15 })).stats || []; }
+      catch (e) { if (e instanceof AuthError) throw e; lists[page] = []; missed.push(page); }
+      if (my !== gen) return;
+      state.lists = { ...lists };
+      drawLists();
+    }
     $('status').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, refreshes every 5 minutes`
       + (missed.length ? `. Could not load: ${missed.join(', ')}.` : '');
   } catch (e) {
     if (e instanceof AuthError) { signOut(e.message); return; }
     $('status').textContent = `Could not update: ${e.message} Trying again soon.`;
   } finally {
-    busy = false;
-    document.body.classList.remove('loading');
+    if (my === gen) { busy = false; document.body.classList.remove('loading'); }
   }
-}
-
-function render(hits, lists) {
-  const ev = {}, views = [];
-  for (const h of hits) (h.event ? (ev[h.path] = (ev[h.path] || 0) + h.count) : views.push(h));
-  // "visit" fires once per tab (added Dec 2026); before that, home page views are the closest stand-in.
-  const visitHit = hits.find(h => h.event && h.path === 'visit');
-  const homeHit = views.find(h => h.path === '/');
-  const visitors = ev['visit'] || homeHit?.count || 0;
-  const people = ev['interacted'] || 0, read = ev['stayed 30s'] || 0, bots = ev['automated browser'] || 0;
-  const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
-
-  $('t-visitors').textContent = visitors;
-  $('t-people').textContent = visitors ? `${people} (${pct(people, visitors)}%)` : '0';
-  $('t-read').textContent = read;
-  $('t-cv').textContent = ev['click: CV'] || 0;
-
-  const v = $('verdict');
-  v.textContent = '';
-  if (visitors) {
-    v.append('About ');
-    const b = document.createElement('b'); b.textContent = `${people} of ${visitors}`; v.append(b);
-    v.append(` visitors look like people. ${bots ? `${bots} came in a browser driven by software (some AI agents and test tools). ` : ''}The rest loaded the page without touching it, which is typical of bots, link previews and people who glanced and left.`);
-  }
-
-  drawChart((visitHit || homeHit)?.stats || []);
-
-  const base = visitors || 1;
-  rows('l-reach', SECTIONS.map(n => [n, ev[`reached: ${n}`] || 0]), { of: base, keepOrder: true });
-  rows('l-clicks', Object.entries(ev).filter(([k]) => k.startsWith('click: ')).map(([k, n]) => [k.slice(7), n]));
-  rows('l-items', views.filter(h => h.path.startsWith('/item/')).map(h => [(h.title || h.path).replace(/, Zach Winship$/, ''), h.count]));
-  rows('l-fun', views.filter(h => /^\/(fun|play\/)/.test(h.path)).map(h => [h.path === '/fun' ? 'Fun versions page' : /wii/.test(h.path) ? 'Wii' : /win98/.test(h.path) ? 'Windows 98' : h.path, h.count]));
-  rows('l-refs', lists.toprefs.map(r => [r.name || '(direct or hidden)', r.count]));
-  rows('l-camp', lists.campaigns.map(r => [r.name, r.count]), { empty: 'None yet. Add ?ref=company to links you send out.' });
-  rows('l-loc', lists.locations.map(r => [r.name || 'Unknown', r.count]));
-  rows('l-sizes', lists.sizes.map(r => [r.name || 'Unknown', r.count]));
-  rows('l-sys', lists.systems.map(r => [r.name || 'Unknown', r.count]));
-  rows('l-br', lists.browsers.map(r => [r.name || 'Unknown', r.count]));
-}
-
-// A list of names with counts and a thin bar. Names come from the API, so they go in as text only.
-function rows(id, data, { of = null, keepOrder = false, empty = 'Nothing yet.' } = {}) {
-  const ul = $(id);
-  ul.textContent = '';
-  const merged = new Map();
-  for (const [n, c] of data) merged.set(n, (merged.get(n) || 0) + c);
-  let list = [...merged];
-  if (!keepOrder) list.sort((a, b) => b[1] - a[1]);
-  if (!list.length || (!keepOrder && list.every(([, c]) => !c))) {
-    const li = document.createElement('li'); li.className = 'empty'; li.textContent = empty; ul.append(li); return;
-  }
-  const max = of || Math.max(...list.map(([, c]) => c)) || 1;
-  for (const [n, c] of list) {
-    const li = document.createElement('li');
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = n; name.title = n;
-    const val = document.createElement('span'); val.className = 'val'; val.textContent = c;
-    if (of) { const s = document.createElement('small'); s.textContent = `${Math.round(100 * c / of)}%`; val.append(s); }
-    const track = document.createElement('span'); track.className = 'track';
-    const fill = document.createElement('span'); fill.style.width = `${Math.min(100, 100 * c / max)}%`; track.append(fill);
-    li.append(name, val, track);
-    ul.append(li);
-  }
-}
-
-// Bars per day, or per hour for "Today". Hover or focus a bar for its number.
-function drawChart(stats) {
-  const el = $('chart');
-  el.textContent = '';
-  let pts;
-  // Days come in GoatCounter's time zone; set it to yours in GoatCounter's settings so "today" lines up.
-  const d0 = new Date(), ymd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-  if (range === '1') {
-    const today = stats.find(d => d.day === ymd(d0)) || { hourly: [] };
-    pts = (today.hourly || []).slice(0, d0.getHours() + 1).map((n, h) => [`${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`, n]);
-    $('chart-title').textContent = 'Visitors per hour, today';
-  } else {
-    const first = new Date(d0); first.setDate(first.getDate() - (range === 'all' ? 3650 : Number(range) - 1));
-    const from = range === 'all' ? FIRST_DAY : ymd(first);
-    pts = stats.filter(d => d.day >= from && d.day <= ymd(d0))
-      .map(d => [new Date(d.day + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }), d.daily || 0]);
-    $('chart-title').textContent = 'Visitors per day';
-  }
-  if (!pts.length) { el.textContent = 'No data yet.'; return; }
-  const max = Math.max(1, ...pts.map(p => p[1]));
-  el.setAttribute('aria-label', pts.map(([l, n]) => `${l}: ${n}`).join(', '));
-  for (const [label, n] of pts) {
-    const col = document.createElement('div'); col.className = 'col'; col.tabIndex = 0;
-    const b = document.createElement('div'); b.className = 'b' + (n ? '' : ' zero'); b.style.height = `${100 * n / max}%`;
-    col.append(b);
-    const show = e => {
-      const tip = $('tip'); tip.textContent = '';
-      const s = document.createElement('strong'); s.textContent = `${n} visitor${n === 1 ? '' : 's'}`;
-      tip.append(s, label); tip.style.display = 'block';
-      const r = col.getBoundingClientRect();
-      tip.style.left = `${Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`;
-      tip.style.top = `${r.top + r.height - 20 - b.offsetHeight - tip.offsetHeight - 8}px`;
-    };
-    const hide = () => { $('tip').style.display = 'none'; };
-    col.addEventListener('pointerenter', show); col.addEventListener('focus', show);
-    col.addEventListener('pointerleave', hide); col.addEventListener('blur', hide);
-    el.append(col);
-  }
-  const axis = document.createElement('div'); axis.className = 'axis';
-  const a = document.createElement('span'); a.textContent = pts[0][0];
-  const z = document.createElement('span'); z.textContent = pts[pts.length - 1][0];
-  axis.append(a, z); el.append(axis);
 }
 
 function setRange(r) {
   range = r;
   try { localStorage.setItem('gc-range', r); } catch { /* storage blocked */ }
   document.querySelectorAll('.ranges button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === r)));
+  busy = false;            // the newest range wins; an older load stops at its next step
+  state.lists = null;
   load();
 }
-
 function start() {
   $('login').hidden = true; $('dash').hidden = false;
   setRange(range);
@@ -327,7 +679,7 @@ function start() {
   timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
 }
 function signOut(msg = '') {
-  clearInterval(timer); store.clear(); key = null;
+  clearInterval(timer); store.clear(); key = null; gen++;
   $('dash').hidden = true; $('login').hidden = false; $('err').textContent = msg; $('key').value = ''; $('key').focus();
 }
 
@@ -336,7 +688,7 @@ $('login').addEventListener('submit', async e => {
   key = $('key').value.trim();
   $('err').textContent = 'Checking…';
   try {
-    await get('/stats/total', span()); // cheapest call that needs a valid key
+    await get('/stats/total', periods().cur);   // cheapest call that needs a valid key
     store.set(key, $('remember').checked);
     $('err').textContent = '';
     start();
@@ -351,6 +703,7 @@ document.querySelectorAll('.ranges button').forEach(b => b.addEventListener('cli
 $('refresh').addEventListener('click', load);
 $('signout').addEventListener('click', () => signOut());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && key && !$('dash').hidden && Date.now() - lastLoad > 60000) load(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (state.cur) { renderHits(); drawLists(); } });
 
 if (key) start(); else signOut();
 </script>
