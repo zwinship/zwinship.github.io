@@ -57,7 +57,7 @@ Zach is an economist who already has a track record most candidates at his stage
 
 ## Skills
 
-- **Methods:** causal inference (regression discontinuity, difference-in-differences, difference-in-discontinuities, triple differences), time series (ARIMA, VAR and VECM), forecasting, machine learning, spatial analysis, LLM and retrieval-augmented applications.
+- **Methods:** causal inference and econometrics broadly, including regression and boundary discontinuity, difference-in-differences and synthetic difference-in-differences, difference-in-discontinuities and panel methods; time series and forecasting; spatial and network analysis; machine learning; LLM and retrieval-augmented applications.
 - **Languages and tools:** Python (pandas, scikit-learn, statsmodels, web scraping), R, Stata, SQL, JavaScript and HTML, LaTeX, Git; GeoPandas, OSMnx and GIS; package development for PyPI and R.
 - **Domains:** transportation and urban economics, policy evaluation, regulation, development economics, computational economics.
 

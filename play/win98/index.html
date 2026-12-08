@@ -837,8 +837,8 @@ const APPS = {
   resume: { title:'resume.pdf - PDF Viewer', icon:'pdf', w:700, h:560, render(w){
     w.body.innerHTML = menubar([['File',[['Open in new window','pop'],['Download transcript','trans'],'-',['Exit','close']]],['View',[]],['Help',[]]])
       + `<div class="toolbar"><button class="tbtn" data-pop>${icon('print',20)}Open</button><button class="tbtn" data-dl>${icon('pdf',20)}Transcript</button></div>
-      <iframe src="${ASSET}about_me/resume.pdf" title="Résumé" style="flex:1;border:0;box-shadow:var(--sunken);background:#808080"></iframe>`;
-    const pop = ()=>ext(ASSET+'about_me/resume.pdf'), trans = ()=>ext(ASSET+'about_me/transcript.pdf');
+      <iframe src="${ASSET}about_me/resume.pdf?v=20261208" title="Résumé" style="flex:1;border:0;box-shadow:var(--sunken);background:#808080"></iframe>`;
+    const pop = ()=>ext(ASSET+'about_me/resume.pdf?v=20261208'), trans = ()=>ext(ASSET+'about_me/transcript.pdf');
     w.body.querySelector('[data-pop]').onclick = pop; w.body.querySelector('[data-dl]').onclick = trans;
     wireMenubar(w, { pop, trans });
   }},
