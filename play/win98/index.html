@@ -257,6 +257,7 @@ a.btnlink{color:inherit;text-decoration:none}
 </style>
 <!-- Visit counts (GoatCounter, cookie-free). -->
 <script data-goatcounter="https://zwinship.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../shared/track.js"></script>
 </head>
 <body>
 
@@ -417,7 +418,7 @@ const shortName = t => ({
   'MBTA Live Tracker LED Art':'MBTA LED Art',
   'rd2dnet: Boundary Discontinuity Designs on Street Networks':'rd2dnet',
 }[t] || t);
-const ext = (href) => window.open(href, '_blank', 'noopener');
+const ext = (href) => { window.zwClick?.(href); window.open(href, '_blank', 'noopener'); };
 const FACE = mood => `<svg viewBox="0 0 17 17" width="17" height="17" style="shape-rendering:crispEdges"><circle cx="8.5" cy="8.5" r="7.5" fill="#ff0" stroke="#000"/>${
   mood==='dead' ? '<path d="M4.5 5l2 2M6.5 5l-2 2M10.5 5l2 2M12.5 5l-2 2" stroke="#000"/><path d="M5.5 12.5q3-2.5 6 0" fill="none" stroke="#000"/>' :
   mood==='cool' ? '<path d="M3 6h11v1.5h-1l-1 1.5h-2l-1-1.5h-1L7 9H5L4 7.5H3z" fill="#000"/><path d="M5.5 11q3 2.5 6 0" fill="none" stroke="#000"/>' :
@@ -890,7 +891,7 @@ const APPS = {
         <div class="mail-fields"><label>To:</label><input type="text" value="${EMAIL}" readonly><label>Cc:</label><input type="text"><label>Subject:</label><input type="text" data-subj value="Hello from your Zach 98 site"></div>
         <textarea class="mail-body" data-body>Hi Zach,\n\n</textarea>`;
     const send = () => { const s = w.body.querySelector('[data-subj]').value, b = w.body.querySelector('[data-body]').value;
-      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`; };
+      window.zwTrack?.('click: email'); location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`; };
     w.body.querySelector('[data-send]').onclick = send; wireMenubar(w,{send});
   }},
 
@@ -918,7 +919,7 @@ const APPS = {
         <div class="btn-row" style="justify-content:flex-start"><button data-u="mailto:${EMAIL}">Email</button><button data-u="https://linkedin.com/in/zwinship">LinkedIn</button><button data-u="https://github.com/zwinship">GitHub</button></div></fieldset>`,
     ];
     const show = i => { w.body.querySelectorAll('[role=tab]').forEach((t,k)=>t.setAttribute('aria-selected',k===i)); pane.innerHTML = PANES[i]();
-      pane.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; u.startsWith('mailto')?location.href=u:ext(u); }); };
+      pane.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const u=b.dataset.u; if (u.startsWith('mailto')) { window.zwTrack?.('click: email'); location.href=u; } else ext(u); }); };
     w.body.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{ e.preventDefault(); show(+a.dataset.tab); });
     w.body.querySelectorAll('[data-ok]').forEach(b=>b.onclick=w.close);
     show(0);
@@ -1123,6 +1124,7 @@ const APPS = {
 
 function openApp(key, fromRect){
   const a = APPS[key]; if (!a) return;
+  if (key === 'resume') window.zwTrack?.('click: CV');
   return openWin(key, a, fromRect);
 }
 function closeAll(){ [...wins.values()].forEach(w=>w.close()); }
