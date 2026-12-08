@@ -89,6 +89,18 @@ export default function App() {
     else scrollToY(0);
   }, [route]);
 
+  // Count each view (home, an item, the Fun page). A ?ref= tag in the address shows up as the referrer.
+  useEffect(() => {
+    const path = route.item ? `/item/${route.item}` : route.view === 'fun' ? '/fun' : '/';
+    // The counter script loads async, so wait for it (up to 10s; ad blockers stop it, which is fine).
+    let tries = 0;
+    const id = setInterval(() => {
+      if (window.goatcounter?.count) { clearInterval(id); window.goatcounter.count({ path, title: document.title }); }
+      else if (++tries > 40) clearInterval(id);
+    }, 250);
+    return () => clearInterval(id);
+  }, [route.item, route.view]);
+
   useEffect(() => {
     document.title = route.item ? `${pageById(route.item).title}, Zach Winship`
       : route.section ? `${lineById(route.section).name}, Zach Winship`
