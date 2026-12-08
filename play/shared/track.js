@@ -54,6 +54,25 @@
     }
   } catch (e) { /* storage blocked */ }
 
+  // Signs of a person: a real input (mouse, touch, key, wheel) and 30 seconds with the tab visible.
+  // Each fires once per tab, so moving between the main site and the fun versions doesn't double count.
+  function once(key, name) {
+    try { if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, '1'); } catch (e) { /* storage blocked */ }
+    track(name);
+    return true;
+  }
+  var INPUTS = ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown'];
+  function onInput() {
+    once('zw-int', 'interacted');
+    INPUTS.forEach(function (t) { removeEventListener(t, onInput, true); });
+  }
+  INPUTS.forEach(function (t) { addEventListener(t, onInput, { capture: true, passive: true }); });
+
+  var shown = 0, tick = setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    if (++shown >= 30) { clearInterval(tick); once('zw-30s', 'stayed 30s'); }
+  }, 1000);
+
   window.zwTrack = track;
   window.zwClick = click;
 })();
