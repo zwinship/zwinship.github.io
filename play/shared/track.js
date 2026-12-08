@@ -61,6 +61,7 @@
     track(name);
     return true;
   }
+  once('zw-visit', 'visit'); // one per tab: the baseline the other signals are compared with
   var INPUTS = ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown'];
   function onInput() {
     once('zw-int', 'interacted');
