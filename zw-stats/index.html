@@ -131,7 +131,10 @@ button, input { font: inherit; }
 const API = 'https://zwinship.goatcounter.com/api/v0';
 const FIRST_DAY = '2026-12-01';               // tracking started in December 2026
 const SECTIONS = ['Research', 'Software', 'Experience', 'Projects', 'Education'];
-const REFRESH_MS = 120000;                     // live refresh every 2 minutes while the tab is visible
+const REFRESH_MS = 300000;                     // live refresh every 5 minutes while the tab is visible
+// GoatCounter allows 4 API requests a second and 500 an hour, and the browser sends two per call
+// (a permission check, then the request), so calls go out one at a time with a gap.
+const GAP_MS = 700;
 const $ = id => document.getElementById(id);
 
 // The key lives only in this browser (localStorage if remembered, else this tab only).
@@ -142,17 +145,28 @@ const store = {
 };
 let key = store.get();
 let range = (() => { try { return localStorage.getItem('gc-range') || '7'; } catch { return '7'; } })();
-let timer = null, busy = false;
+let timer = null, busy = false, lastCall = 0, lastLoad = 0;
 
 class AuthError extends Error {}
-async function get(path, params = {}) {
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function get(path, params = {}, attempt = 0) {
+  const gap = lastCall + GAP_MS - Date.now();
+  if (gap > 0) await wait(gap);
+  lastCall = Date.now();
   const q = new URLSearchParams(params).toString();
-  const res = await fetch(`${API}${path}${q ? '?' + q : ''}`, {
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    cache: 'no-store', referrerPolicy: 'no-referrer',
-  });
+  let res;
+  try {
+    res = await fetch(`${API}${path}${q ? '?' + q : ''}`, {
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      cache: 'no-store', referrerPolicy: 'no-referrer',
+    });
+  } catch (e) {
+    // A refused permission check (often the rate limit) looks like a network failure; wait and retry.
+    if (attempt < 3) { await wait(2000 * (attempt + 1)); return get(path, params, attempt + 1); }
+    throw e;
+  }
   if (res.status === 401 || res.status === 403) throw new AuthError('That key did not work.');
-  if (res.status === 429) { await new Promise(r => setTimeout(r, 1500)); return get(path, params); }
+  if (res.status === 429 && attempt < 3) { await wait(2000 * (attempt + 1)); return get(path, params, attempt + 1); }
   if (!res.ok) throw new Error(`GoatCounter answered ${res.status}.`);
   return res.json();
 }
@@ -170,17 +184,20 @@ function span() {
 async function load() {
   if (busy) return;
   busy = true;
+  lastLoad = Date.now();
   document.body.classList.add('loading');
   $('status').textContent = 'Updating…';
   try {
     const s = span();
     const hits = await get('/stats/hits', { ...s, limit: 100 });
-    const lists = {};
+    const lists = {}, missed = [];
     for (const page of ['toprefs', 'locations', 'sizes', 'systems', 'browsers', 'campaigns']) {
-      lists[page] = (await get(`/stats/${page}`, { ...s, limit: 12 })).stats || [];
+      try { lists[page] = (await get(`/stats/${page}`, { ...s, limit: 12 })).stats || []; }
+      catch (e) { if (e instanceof AuthError) throw e; lists[page] = []; missed.push(page); }
     }
     render(hits.hits || [], lists);
-    $('status').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, refreshes every 2 minutes`;
+    $('status').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, refreshes every 5 minutes`
+      + (missed.length ? `. Could not load: ${missed.join(', ')}.` : '');
   } catch (e) {
     if (e instanceof AuthError) { signOut(e.message); return; }
     $('status').textContent = `Could not update: ${e.message} Trying again soon.`;
@@ -333,7 +350,7 @@ $('login').addEventListener('submit', async e => {
 document.querySelectorAll('.ranges button').forEach(b => b.addEventListener('click', () => setRange(b.dataset.r)));
 $('refresh').addEventListener('click', load);
 $('signout').addEventListener('click', () => signOut());
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && key && !$('dash').hidden) load(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && key && !$('dash').hidden && Date.now() - lastLoad > 60000) load(); });
 
 if (key) start(); else signOut();
 </script>
