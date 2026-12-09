@@ -71,7 +71,10 @@
 
   var shown = 0, tick = setInterval(function () {
     if (document.visibilityState !== 'visible') return;
-    if (++shown >= 30) { clearInterval(tick); once('zw-30s', 'stayed 30s'); }
+    ++shown;
+    if (shown === 30) once('zw-30s', 'stayed 30s');
+    if (shown === 120) once('zw-2m', 'stayed 2m');
+    if (shown === 300) { once('zw-5m', 'stayed 5m'); clearInterval(tick); }
   }, 1000);
 
   window.zwTrack = track;
