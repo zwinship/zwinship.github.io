@@ -129,6 +129,26 @@ button, input { font: inherit; }
 .login .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
 .login .go { margin-top: 16px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--text); color: var(--card); cursor: pointer; font-weight: 600; }
 .login .err { color: var(--down); font-size: 13px; min-height: 1.4em; margin-top: 10px; }
+/* Visitors, one by one */
+.vbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; font-size: 14px; }
+.vbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.vbar .vs { color: var(--muted); font-size: 13px; flex: 1; min-width: 200px; }
+.sess { border-top: 1px solid var(--line); padding: 12px 0; }
+.sess:first-child { border-top: 0; padding-top: 0; }
+.sess .hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; cursor: pointer; outline: none; }
+.sess .when { font-weight: 650; }
+.sess .when small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.sess .dur { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; text-align: right; }
+.sess .info { grid-column: 1 / -1; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.sess .badges { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.badge { font-size: 12px; border-radius: 10px; padding: 1px 8px; background: var(--track); color: var(--text); }
+.badge.p { background: var(--s1); color: #fff; }
+.badge.w { background: transparent; border: 1px solid var(--down); color: var(--down); }
+.sess .tl { list-style: none; margin: 10px 0 2px; padding: 0 0 0 14px; border-left: 2px solid var(--line); font-size: 14px; }
+.sess .tl li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 3px 0; }
+.sess .tl time { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 13px; }
+.sess .hd:hover .when, .sess .hd:focus .when { text-decoration: underline; }
+.more { margin-top: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -159,6 +179,18 @@ button, input { font: inherit; }
 
     <div class="kpis" id="kpis"></div>
     <p class="verdict" id="verdict"></p>
+
+    <h3 class="sec">Visitors, one by one</h3>
+    <div class="card">
+      <div class="vbar">
+        <label><input type="checkbox" id="v-people" checked> Only visitors who interacted</label>
+        <span class="vs" id="v-status"></span>
+        <button class="link" id="v-sync" type="button">Check for new visits</button>
+      </div>
+      <div id="visits"></div>
+      <button class="more" id="v-more" type="button" hidden>Show more</button>
+      <p class="note">Each visit is one browser session (GoatCounter starts a new one after 8 hours), with no names or IP addresses. Times are in your time zone. GoatCounter allows one export an hour, so this list updates hourly; the numbers above update every 5 minutes.</p>
+    </div>
 
     <h3 class="sec">Traffic</h3>
     <div class="grid">
@@ -628,6 +660,214 @@ function drawLists() {
   drawFacts();
 }
 
+// ---------- visitors, one by one (from GoatCounter's per-pageview export) ----------
+// The export is a gzipped CSV of every pageview and event: path, title, event flag, browser, system,
+// session, referrer, screen size, location and time. Rows are cached in this browser, and each hourly
+// export only fetches rows newer than the last one seen.
+const VKEY = { rows: 'gc-rows', last: 'gc-lasthit', at: 'gc-exported' };
+const EXPORT_EVERY = 61 * 60 * 1000;
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+let vRows = lsGet(VKEY.rows, []), vSyncing = false, vShown = 25, vNote = '';
+
+async function raw(method, path, body) {
+  const gap = lastCall + GAP_MS - Date.now();
+  if (gap > 0) await wait(gap);
+  lastCall = Date.now();
+  return fetch(`${API}${path}`, {
+    method, cache: 'no-store', referrerPolicy: 'no-referrer',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+function parseCSV(text) {
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1) out.push(row); row = []; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); if (row.length > 1) out.push(row); }
+  return out;
+}
+async function gunzipText(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return new TextDecoder().decode(b);   // already decompressed
+  const stream = new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+const toTime = s => { if (!s) return NaN; let x = s.trim().replace(' ', 'T'); if (!/[zZ]|[+-]\d\d:?\d\d$/.test(x)) x += 'Z'; return Date.parse(x); };
+// Columns: Path, Title, Event, UserAgent, Browser, System, Session, Bot, Referrer, Referrer scheme, Screen size, Location, FirstVisit, Date
+function rowsFromCSV(text) {
+  const all = parseCSV(text);
+  const body = /path/i.test(all[0]?.[0] || '') ? all.slice(1) : all;
+  return body.map(r => ({
+    t: toTime(r[13]), s: r[6], p: r[0], e: /^(true|t|1)$/i.test(r[2]) ? 1 : 0, ti: r[1],
+    b: r[4], o: r[5], r: r[8], rs: r[9], z: r[10], l: r[11],
+  })).filter(x => x.s && !Number.isNaN(x.t));
+}
+async function syncVisits(force = false) {
+  if (vSyncing || !key) return;
+  const at = lsGet(VKEY.at, 0);
+  if (!force && Date.now() - at < EXPORT_EVERY) { renderVisits(); return; }
+  if (force && Date.now() - at < EXPORT_EVERY) {
+    vNote = `GoatCounter allows one export an hour. Next check after ${new Date(at + EXPORT_EVERY).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
+    renderVisits(); return;
+  }
+  vSyncing = true; vNote = 'Fetching visits from GoatCounter…'; renderVisits();
+  try {
+    let res = await raw('POST', '/export', { format: 'csv', start_from_hit_id: lsGet(VKEY.last, 0) });
+    if (res.status === 401 || res.status === 403) {
+      vNote = 'This key can read stats but not exports. In GoatCounter, create a key with both "Read statistics" and "Export" ticked, then Sign out here and sign in with the new key.';
+      return;
+    }
+    if (res.status === 429) { lsSet(VKEY.at, Date.now()); vNote = 'GoatCounter allows one export an hour; trying again later.'; return; }
+    if (!res.ok) throw new Error(`export answered ${res.status}`);
+    let ex = await res.json();
+    for (let i = 0; !ex.finished_at && i < 60; i++) {
+      await wait(3000);
+      const r2 = await raw('GET', `/export/${ex.id}`);
+      if (r2.ok) ex = await r2.json();
+    }
+    if (ex.error) throw new Error(ex.error);
+    if (!ex.finished_at) throw new Error('the export took too long');
+    lsSet(VKEY.at, Date.now());
+    let rows = [];
+    if (ex.num_rows) {
+      const dl = await raw('GET', `/export/${ex.id}/download`);
+      if (!dl.ok) throw new Error(`download answered ${dl.status}`);
+      rows = rowsFromCSV(await gunzipText(await dl.arrayBuffer()));
+    }
+    const keep = Date.now() - 400 * 864e5;
+    vRows = vRows.concat(rows).filter(x => x.t > keep);
+    if (ex.last_hit_id) lsSet(VKEY.last, ex.last_hit_id);
+    if (!lsSet(VKEY.rows, vRows)) { vRows = vRows.slice(-15000); lsSet(VKEY.rows, vRows); }
+    vNote = rows.length ? `${rows.length} new page views and events.` : 'No new visits since the last check.';
+  } catch (e) {
+    vNote = `Could not fetch visits (${e.message}). Will try again later.`;
+  } finally {
+    vSyncing = false;
+    renderVisits();
+  }
+}
+
+const regionName = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return c => { try { return d.of(c); } catch { return c; } }; } catch { return c => c; } })();
+function place(loc) {
+  if (!loc) return 'Unknown location';
+  const [c, sub] = loc.split('-');
+  return sub ? `${sub}, ${regionName(c)}` : regionName(c);
+}
+function screen(z) {
+  const [w, hh] = (z || '').split(',').map(Number);
+  if (!w) return '';
+  const kind = w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'computer';
+  return `${w}×${hh || '?'} ${kind}`;
+}
+function source(x) {
+  if (x.rs === 'c') return `tagged link: ${x.r}`;
+  if (!x.r) return 'direct or hidden';
+  return x.r.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+}
+function stepText(x) {
+  if (!x.e) {
+    if (x.p === '/') return 'Opened the home page';
+    if (x.p === '/fun') return 'Opened the Fun versions page';
+    if (/\/play\/wii/.test(x.p)) return 'Opened the Wii version';
+    if (/\/play\/win98/.test(x.p)) return 'Opened the Windows 98 version';
+    if (/\/cv\.html/.test(x.p)) return 'Opened the text résumé';
+    if (x.p.startsWith('/item/')) return `Opened: ${(x.ti || x.p).replace(/, Zach Winship$/, '')}`;
+    return `Opened ${x.p}`;
+  }
+  if (x.p === 'visit') return null;
+  if (x.p === 'interacted') return 'First interaction (mouse, tap or key)';
+  if (x.p === 'automated browser') return 'Flag: browser driven by software';
+  const m = x.p.match(/^stayed (\d+)([sm])$/); if (m) return `Still on the page after ${m[1]} ${m[2] === 's' ? 'seconds' : 'minutes'}`;
+  if (x.p.startsWith('reached: ')) return `Scrolled to ${x.p.slice(9)}`;
+  if (x.p.startsWith('click: ')) return `Clicked ${x.p.slice(7)}`;
+  return x.p;
+}
+function sessions() {
+  const by = new Map();
+  for (const x of vRows) { if (!by.has(x.s)) by.set(x.s, []); by.get(x.s).push(x); }
+  const list = [];
+  for (const [id, rs] of by) {
+    rs.sort((a, b) => a.t - b.t);
+    const has = n => rs.some(x => x.e && x.p === n);
+    const first = rs.find(x => !x.e) || rs[0];
+    const refRow = rs.find(x => x.r) || first;
+    let stay = 0;
+    for (const [n, s] of [['stayed 5m', 300], ['stayed 2m', 120], ['stayed 30s', 30]]) if (has(n)) { stay = s; break; }
+    const dur = Math.max((rs[rs.length - 1].t - rs[0].t) / 1000, stay);
+    list.push({ id, rs, start: rs[0].t, dur, stay, people: has('interacted'), bot: has('automated browser'),
+      cv: rs.some(x => x.e && x.p === 'click: CV'), clicks: rs.filter(x => x.e && x.p.startsWith('click: ')).length,
+      loc: rs.find(x => x.l)?.l || '', src: source(refRow), dev: [first.b, first.o].filter(Boolean).join(' on '), scr: screen(rs.find(x => x.z)?.z) });
+  }
+  return list.sort((a, b) => b.start - a.start);
+}
+function fmtDur(s) { if (s < 60) return s < 5 ? 'a few seconds' : `${Math.round(s)} sec`; const m = Math.floor(s / 60); return `${m} min${s % 60 >= 30 && m < 10 ? ' 30 sec' : ''}`; }
+function fmtWhen(t) {
+  const d = new Date(t), today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - today) / 864e5);
+  const day = days === 0 ? 'Today' : days === -1 ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  return `${day}, ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+}
+function renderVisits() {
+  const box = $('visits'); if (!box) return;
+  box.textContent = '';
+  const from = state.p ? atNoon(state.p.days[0]).setHours(0, 0, 0, 0) : 0;
+  const all = sessions().filter(s => s.start >= from);
+  const list = $('v-people').checked ? all.filter(s => s.people) : all;
+  const at = lsGet(VKEY.at, 0);
+  $('v-status').textContent = (vNote ? vNote + ' ' : '') + (at ? `Last checked ${fmtWhen(at)}. ` : '')
+    + `${list.length} visit${list.length === 1 ? '' : 's'} shown${$('v-people').checked ? `, ${all.length - list.length} without interaction hidden` : ''}.`;
+  if (!list.length) {
+    box.append(h('div', 'empty', at ? 'No visits in this period yet.' : 'Fetching the first export. This takes up to a minute.'));
+    $('v-more').hidden = true; return;
+  }
+  for (const s of list.slice(0, vShown)) {
+    const card = h('div', 'sess');
+    const hd = h('div', 'hd'); hd.tabIndex = 0; hd.setAttribute('role', 'button'); hd.setAttribute('aria-expanded', 'false');
+    const when = h('div', 'when', fmtWhen(s.start));
+    when.append(h('small', null, `from ${s.src}`));
+    hd.append(when, h('div', 'dur', fmtDur(s.dur)));
+    const info = h('div', 'info');
+    for (const t of [place(s.loc), s.dev, s.scr].filter(Boolean)) info.append(h('span', null, t));
+    hd.append(info);
+    const bd = h('div', 'badges');
+    if (s.people) bd.append(h('span', 'badge p', 'Interacted'));
+    if (s.stay) bd.append(h('span', 'badge', `Stayed ${s.stay >= 60 ? s.stay / 60 + ' min' : s.stay + ' sec'}+`));
+    if (s.cv) bd.append(h('span', 'badge p', 'Opened CV'));
+    if (s.clicks) bd.append(h('span', 'badge', `${s.clicks} click${s.clicks === 1 ? '' : 's'}`));
+    const items = s.rs.filter(x => !x.e && x.p.startsWith('/item/')).length;
+    if (items) bd.append(h('span', 'badge', `${items} item${items === 1 ? '' : 's'} opened`));
+    if (s.bot) bd.append(h('span', 'badge w', 'Software-driven browser'));
+    hd.append(bd);
+    card.append(hd);
+    const toggle = () => {
+      const open = card.querySelector('.tl');
+      if (open) { open.remove(); hd.setAttribute('aria-expanded', 'false'); return; }
+      const tl = h('ol', 'tl');
+      for (const x of s.rs) {
+        const txt = stepText(x); if (!txt) continue;
+        const sec = Math.round((x.t - s.start) / 1000);
+        const li = h('li'); li.append(h('time', null, `+${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`), h('span', null, txt));
+        tl.append(li);
+      }
+      card.append(tl); hd.setAttribute('aria-expanded', 'true');
+    };
+    hd.addEventListener('click', toggle);
+    hd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    box.append(card);
+  }
+  $('v-more').hidden = list.length <= vShown;
+}
+$('v-people').addEventListener('change', () => { vShown = 25; renderVisits(); });
+$('v-more').addEventListener('click', () => { vShown += 25; renderVisits(); });
+$('v-sync').addEventListener('click', () => syncVisits(true));
+
 // ---------- loading ----------
 async function load() {
   if (busy) return;
@@ -642,6 +882,7 @@ async function load() {
     if (my !== gen) return;
     state = { ...state, p, cur: shape(hits.hits || [], p.days), prev: null };
     renderHits();
+    renderVisits();
     if (p.prev) {
       try { const ph = await get('/stats/hits', { ...p.prev, limit: 100 }); if (my !== gen) return; state.prev = shape(ph.hits || [], p.pdays); renderHits(); }
       catch (e) { if (e instanceof AuthError) throw e; missed.push('previous period'); }
@@ -656,6 +897,8 @@ async function load() {
     }
     $('status').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}, refreshes every 5 minutes`
       + (missed.length ? `. Could not load: ${missed.join(', ')}.` : '');
+    renderVisits();
+    syncVisits();
   } catch (e) {
     if (e instanceof AuthError) { signOut(e.message); return; }
     $('status').textContent = `Could not update: ${e.message} Trying again soon.`;
@@ -680,6 +923,9 @@ function start() {
 }
 function signOut(msg = '') {
   clearInterval(timer); store.clear(); key = null; gen++;
+  // Visit details stay only while signed in on this device.
+  for (const k of Object.values(VKEY)) { try { localStorage.removeItem(k); } catch { /* storage blocked */ } }
+  vRows = [];
   $('dash').hidden = true; $('login').hidden = false; $('err').textContent = msg; $('key').value = ''; $('key').focus();
 }
 
